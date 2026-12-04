@@ -11,18 +11,27 @@ export default function FeaturedShelf() {
   const {name, category, books} = collections[selected];
   return (
     <>
-      <div className={s.filters} role="group" aria-label="Featured genres">
-        {collections.map((item, index) => (
-          <button
-            key={item.category}
-            type="button"
-            aria-pressed={selected === index}
-            aria-controls="featured-books"
-            onClick={() => setSelected(index)}
-          >
-            {item.name}
-          </button>
-        ))}
+      <div className={s.shelfBar}>
+        <div className={s.filters} role="group" aria-label="Featured genres">
+          {collections.map((item, index) => (
+            <button
+              key={item.category}
+              type="button"
+              aria-pressed={selected === index}
+              aria-controls="featured-books"
+              onClick={() => setSelected(index)}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+        <Link
+          aria-label={'View all ' + name.toLowerCase() + ' books'}
+          className={s.more}
+          href={'/library?category=' + encodeURIComponent(category)}
+        >
+          View all <span aria-hidden="true">→</span>
+        </Link>
       </div>
       <span className="sr-only" role="status">
         {name}, {books.length} featured books
@@ -34,6 +43,7 @@ export default function FeaturedShelf() {
               <div className={s.display}>
                 <Image
                   src={book.cover}
+                  loading="eager"
                   alt=""
                   width={200}
                   height={300}
@@ -47,9 +57,6 @@ export default function FeaturedShelf() {
           </li>
         ))}
       </ul>
-      <Link className={s.more} href={'/library?category=' + encodeURIComponent(category)}>
-        More {name.toLowerCase()} <span aria-hidden="true">→</span>
-      </Link>
     </>
   );
 }
