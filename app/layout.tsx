@@ -30,9 +30,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   verification: {google: 'ZqN_pVPqcbynnIC9mI9y7Zk3IDzxfkwuP9hapELyTuU'},
-  title: 'LibreBooks',
-  description: 'FreeBooks Library – Read, explore, and manage your favorite books online.',
-  applicationName: 'LibreBooks',
+  title: 'ReadHanded',
+  description: 'Read free public-domain books online and save your favorites.',
+  applicationName: 'ReadHanded',
   authors: [{name: 'Himesh Dua', url: 'https://librebooks.vercel.app'}],
   creator: 'Himesh Dua',
   robots: {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: 'LibreBooks',
+    title: 'ReadHanded',
     statusBarStyle: 'black-translucent',
     startupImage: [
       {url: '/ios/16.png', media: '(max-resolution: 16x16)'},

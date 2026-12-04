@@ -382,7 +382,7 @@ export default function ReaderComponent({id}: {id: string}) {
         </div>
 
         <div className="flex items-center gap-1">
-          <div className="text-sm font-medium hidden sm:block">LibreBooks Reader</div>
+          <div className="text-sm font-medium hidden sm:block">ReadHanded Reader</div>
         </div>
 
         <div className="flex items-center gap-1">

@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="public/libre-icon.png" alt="LibreBooks Logo" width="120" height="120" />
-  <h1>LibreBooks</h1>
+  <img src="public/icon-512x512.png" alt="ReadHanded logo" width="120" height="120" />
+  <h1>ReadHanded</h1>
   <p><strong>A free, open-source PWA for reading 12,000+ public-domain classics with a clean, distraction-free interface.</strong></p>
   <p>
     <a href="https://librebooks.vercel.app/">Live Demo</a> •
@@ -35,7 +35,7 @@
 
 ## 🧠 Philosophy
 
-LibreBooks isn't a startup. It's a passion project built to solve a simple problem: the lack of a truly clean, open-source reader for public domain books.
+ReadHanded is a personal project that makes public-domain books easy to read in your browser.
 
 We believe reading should be:
 
@@ -75,8 +75,8 @@ Follow these steps to set up the project locally.
 ### Clone Repository
 
 ```bash
-git clone https://github.com/HimeshDua/Librebooks.git
-cd Librebooks
+git clone https://github.com/HimeshDua/Librebooks.git readhanded
+cd readhanded
 ```
 
 ### Install Dependencies

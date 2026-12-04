@@ -2,9 +2,9 @@ import type {MetadataRoute} from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Libre Books',
-    short_name: 'Books',
-    description: 'FreeBooks Library – Read, explore, and manage your favorite books online.',
+    name: 'ReadHanded',
+    short_name: 'ReadHanded',
+    description: 'Read free public-domain books online and save your favorites.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

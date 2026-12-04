@@ -1,12 +1,15 @@
-// Catalog cover scans from Project Gutenberg.
+// Artwork from Project Gutenberg. The Verne illustration is plate 1 of ebook 164.
 const gothicShelf = [
   {
     title: 'Frankenstein',
+    readerId: 84,
+    summary:
+      'Victor Frankenstein brings a creature to life and abandons him. When they meet again, the creature has a request.',
     author: 'Mary Shelley',
     cover: '/covers/frankenstein.jpg',
     slug: 'frankenstein-or-the-modern-prometheus-3268',
   },
-  {title: 'Dracula', author: 'Bram Stoker', cover: '/covers/dracula.jpg', slug: 'dracula-3294'},
+  { title: 'Dracula', author: 'Bram Stoker', cover: '/covers/dracula.jpg', slug: 'dracula-3294' },
   {
     title: 'The Turn of the Screw',
     author: 'Henry James',
@@ -37,6 +40,9 @@ export const collections = [
     books: [
       {
         title: 'Treasure Island',
+        readerId: 120,
+        summary:
+          'Jim Hawkins finds a treasure map in a dead man’s sea chest. By the time he learns who else wants it, they’re already aboard his ship.',
         author: 'Robert Louis Stevenson',
         cover: '/covers/120.jpg',
         slug: 'treasure-island-3261',
@@ -56,18 +62,21 @@ export const collections = [
       {
         title: 'Twenty Thousand Leagues Under the Sea',
         author: 'Jules Verne',
-        cover: '/covers/164.jpg',
+        cover: '/covers/verne-illustration.jpg',
         slug: 'twenty-thousand-leagues-under-the-sea-3227',
       },
     ],
   },
-  {name: 'Gothic fiction', category: 'Gothic Fiction', books: gothicShelf},
+  { name: 'Gothic fiction', category: 'Gothic Fiction', books: gothicShelf },
   {
     name: 'Romance',
     category: 'Romance',
     books: [
       {
         title: 'Pride and Prejudice',
+        readerId: 1342,
+        summary:
+          'Elizabeth Bennet makes up her mind about Mr. Darcy at their first dance. A letter gives her reason to reconsider.',
         author: 'Jane Austen',
         cover: '/covers/1342.jpg',
         slug: 'pride-and-prejudice-3244',
@@ -84,7 +93,7 @@ export const collections = [
         cover: '/covers/161.jpg',
         slug: 'sense-and-sensibility-320',
       },
-      {title: 'Emma', author: 'Jane Austen', cover: '/covers/158.jpg', slug: 'emma-3297'},
+      { title: 'Emma', author: 'Jane Austen', cover: '/covers/158.jpg', slug: 'emma-3297' },
     ],
   },
 ] as const;

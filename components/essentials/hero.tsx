@@ -1,9 +1,9 @@
 import BookStage from './book-stage';
 import FeaturedShelf from './featured-shelf';
 import Link from 'next/link';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Search} from '@hugeicons/core-free-icons';
-import {subjects} from './hero.data';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Search } from '@hugeicons/core-free-icons';
+import { subjects } from './hero.data';
 import s from './landing.module.css';
 
 export default function CatalogHome() {
@@ -15,7 +15,7 @@ export default function CatalogHome() {
             Read the classics <span>for free.</span>
           </h1>
           <p>
-            Read in your browser. When you return on the same device, LibreBooks remembers your
+            Read in your browser. When you return on the same device, ReadHanded remembers your
             page.
           </p>
           <div className={s.actions}>
@@ -34,6 +34,8 @@ export default function CatalogHome() {
           <h2 id="collection-title" tabIndex={-1}>
             Find your next book
           </h2>
+        </div>
+        <FeaturedShelf>
           <form
             className={s.search}
             action="/library"
@@ -45,11 +47,15 @@ export default function CatalogHome() {
             <label className="sr-only" htmlFor="catalog-search">
               Title or author
             </label>
-            <input id="catalog-search" type="search" name="q" placeholder="Title or author" />
+            <input
+              id="catalog-search"
+              type="search"
+              name="q"
+              placeholder="Search by title or author"
+            />
             <button type="submit">Search</button>
           </form>
-        </div>
-        <FeaturedShelf />
+        </FeaturedShelf>
       </section>
       <nav className={s.subjects} aria-label="Browse by subject">
         <h2>Browse by subject</h2>

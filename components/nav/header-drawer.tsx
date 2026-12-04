@@ -27,7 +27,7 @@ function HeaderDrawer({isUser}: {isUser: boolean}) {
 
       <DrawerContent className="w-screen p-4 flex flex-col">
         <DrawerHeader className="flex items-center justify-between">
-          <DrawerTitle className="font-semibold text-lg">Menu</DrawerTitle>
+          <DrawerTitle className="font-semibold text-lg">ReadHanded menu</DrawerTitle>
           <DrawerClose asChild>
             <Button variant="ghost" size="icon">
               <HugeiconsIcon icon={X} className="size-5" />
