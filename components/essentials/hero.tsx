@@ -1,82 +1,64 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import ReadingPlate from './reading-plate';
-import {readings, shelves} from './hero.data';
+import {HugeiconsIcon} from '@hugeicons/react';
+import {Search} from '@hugeicons/core-free-icons';
+import {gothicShelf, subjects} from './hero.data';
 import s from './landing.module.css';
 
-export default function Hero({opening}: {opening?: string}) {
-  const book = readings.find((item) => item.subject === opening) ?? readings[0];
-  const plate = String(readings.indexOf(book) + 1).padStart(2, '0');
+export default function CatalogHome() {
   return (
-    <div className={s.room}>
-      <header className={s.mast}>
-        <h1>
-          The Reading Room<span>.</span>
-        </h1>
-        <Link href="/library">
-          Browse the library <span aria-hidden="true">↗</span>
-        </Link>
-      </header>
-      <div className={s.spread}>
-        <aside className={s.contents}>
-          <h2>On the reading table</h2>
-          <p>Choose a free classic and try its first page.</p>
-          <nav aria-label="Book openings" className={s.index}>
-            {readings.map((item, i) => (
-              <Link
-                key={item.subject}
-                href={'/?opening=' + item.subject + '#opening'}
-                aria-current={book === item ? 'page' : undefined}
-              >
-                <span className={s.number}>{String(i + 1).padStart(2, '0')}</span>
-                <span>
-                  <strong>{item.title}</strong>
-                  <small>{item.author}</small>
-                </span>
-                {book === item && (
-                  <span className={s.mark} aria-hidden="true">
-                    ●
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
-        </aside>
-        <article
-          id="opening"
-          tabIndex={-1}
-          className={s.page}
-          aria-label={book.title + ' opening passage'}
+    <div className={s.catalog}>
+      <header className={s.intro}>
+        <div>
+          <h1>Find a book to read</h1>
+          <p>Free public-domain books, ready to read in your browser.</p>
+        </div>
+        <form
+          className={s.search}
+          action="/library"
+          method="get"
+          role="search"
+          aria-label="Book catalog"
         >
-          <div className={s.running}>
-            <span>{book.title}</span>
-            <span>{book.year}</span>
-          </div>
-          <div className={s.leaf} key={book.subject}>
-            <div className={s.plate}>
-              <ReadingPlate subject={book.subject} />
-            </div>
-            <h2>{book.chapter}</h2>
-            <div className={s.prose}>
-              {book.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </div>
-          <div className={s.foot}>
-            <Link href={'/read/' + book.gutenbergId}>
-              Open the book <span aria-hidden="true">→</span>
-            </Link>
-            <span>Leaf {plate}</span>
-          </div>
-        </article>
-      </div>
-      <nav aria-label="Library shelves" className={s.shelves}>
-        <h2>Browse the shelves</h2>
-        {shelves.map(([label, category]) => (
-          <Link key={category} href={'/library?category=' + encodeURIComponent(category)}>
-            {label}
+          <HugeiconsIcon icon={Search} size={20} aria-hidden="true" />
+          <label className="sr-only" htmlFor="catalog-search">
+            Title or author
+          </label>
+          <input id="catalog-search" type="search" name="q" placeholder="Title or author" />
+          <button type="submit">Search</button>
+        </form>
+      </header>
+
+      <section aria-labelledby="collection-title" className={s.collection}>
+        <div className={s.heading}>
+          <h2 id="collection-title">Gothic fiction</h2>
+          <Link href="/library?category=Gothic%20Fiction">
+            More Gothic fiction <span aria-hidden="true">→</span>
           </Link>
-        ))}
+        </div>
+        <ul className={s.books}>
+          {gothicShelf.map((book) => (
+            <li key={book.slug}>
+              <Link href={'/book/' + book.slug} className={s.book}>
+                <div className={s.display}>
+                  <Image src={book.cover} alt="" unoptimized className={s.cover} />
+                </div>
+                <h3>{book.title}</h3>
+                <p>{book.author}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <nav className={s.subjects} aria-label="Browse by subject">
+        <h2>Browse by subject</h2>
+        <ul>
+          {subjects.map(([label, category]) => (
+            <li key={category}>
+              <Link href={'/library?category=' + encodeURIComponent(category)}>{label}</Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </div>
   );

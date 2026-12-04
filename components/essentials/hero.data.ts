@@ -1,44 +1,36 @@
-export const shelves = [
+import kingInYellow from '@/public/covers/king-in-yellow.jpg';
+import turnOfTheScrew from '@/public/covers/turn-of-the-screw.jpg';
+import dracula from '@/public/covers/dracula.jpg';
+import frankenstein from '@/public/covers/frankenstein.jpg';
+
+// Catalog cover scans from Project Gutenberg.
+export const gothicShelf = [
+  {
+    title: 'Frankenstein',
+    author: 'Mary Shelley',
+    cover: frankenstein,
+    slug: 'frankenstein-or-the-modern-prometheus-3268',
+  },
+  {title: 'Dracula', author: 'Bram Stoker', cover: dracula, slug: 'dracula-3294'},
+  {
+    title: 'The Turn of the Screw',
+    author: 'Henry James',
+    cover: turnOfTheScrew,
+    slug: 'the-turn-of-the-screw-3275',
+  },
+  {
+    title: 'The King in Yellow',
+    author: 'Robert W. Chambers',
+    cover: kingInYellow,
+    slug: 'the-king-in-yellow-329',
+  },
+] as const;
+
+export const subjects = [
   ['Adventure', 'Adventure'],
   ['Mystery', 'Mystery Fiction'],
   ['Romance', 'Romance'],
   ['Science fiction', 'Science Fiction'],
   ['Poetry', 'Poetry'],
-] as const;
-
-export const readings = [
-  {
-    subject: 'sea',
-    title: 'Moby-Dick',
-    author: 'Herman Melville',
-    year: 1851,
-    chapter: 'Loomings',
-    gutenbergId: 2701,
-    paragraphs: [
-      'Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation.',
-    ],
-  },
-  {
-    subject: 'garden',
-    title: 'Pride and Prejudice',
-    author: 'Jane Austen',
-    year: 1813,
-    chapter: 'Chapter I',
-    gutenbergId: 1342,
-    paragraphs: [
-      'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.',
-      'However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.',
-    ],
-  },
-  {
-    subject: 'burrow',
-    title: 'Alice’s Adventures in Wonderland',
-    author: 'Lewis Carroll',
-    year: 1865,
-    chapter: 'Down the Rabbit-Hole',
-    gutenbergId: 11,
-    paragraphs: [
-      'Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”',
-    ],
-  },
+  ['Short stories', 'Short Stories'],
 ] as const;
