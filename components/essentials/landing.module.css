@@ -1,0 +1,224 @@
+.home {
+  --ink: #332720;
+  --muted: #655950;
+  --paper: #fbf7ed;
+  --rule: #c9bdab;
+  --wine: #70314a;
+  --display: Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+  background: var(--paper);
+  padding-inline: clamp(1rem, 5vw, 5rem);
+}
+:global(.dark) .home {
+  --ink: #f3eadd;
+  --muted: #c5b7a8;
+  --paper: #241f20;
+  --rule: #594c4d;
+  --wine: #ebadc3;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3%;
+  max-width: 1180px;
+  margin: auto;
+  padding: clamp(2rem, 5vw, 5rem) 0 2.5rem;
+}
+.kicker,
+.figure figcaption {
+  font:
+    650 0.68rem/1.4 system-ui,
+    sans-serif;
+  letter-spacing: 0.17em;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--wine);
+}
+.kicker i {
+  width: 1.8rem;
+  border-top: 2px solid;
+}
+.intro h1 {
+  font: normal clamp(3.8rem, 6.4vw, 6.9rem)/0.99 var(--display);
+  letter-spacing: -0.061em;
+  margin: 1.35rem 0;
+}
+.intro h1 em {
+  display: block;
+  color: var(--wine);
+  font-weight: 400;
+}
+.intro p {
+  max-width: 28rem;
+  font-size: clamp(0.98rem, 1.22vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  flex-wrap: wrap;
+  margin-top: 1.8rem;
+}
+.actions a,
+.excerpt a {
+  font-weight: 600;
+  font-size: 0.91rem;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+}
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1.2rem;
+  border-radius: 5px;
+}
+.primary:hover {
+  background: var(--wine);
+}
+.secondary:hover,
+.excerpt a:hover {
+  color: var(--wine);
+}
+.home a:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 4px;
+}
+.figure {
+  margin: 0;
+  min-width: 0;
+}
+.figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+.figure figcaption i {
+  width: 1.6rem;
+  border-top: 1px solid var(--rule);
+}
+.figure figcaption span {
+  font: italic 0.9rem var(--display);
+  letter-spacing: 0;
+}
+.shelves,
+.excerpt {
+  max-width: 1180px;
+  margin: auto;
+  border-top: 1px solid var(--rule);
+}
+.shelves {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.75rem 0;
+}
+.shelves h2 {
+  font: 1.5rem var(--display);
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+.shelfLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+.shelfLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0;
+  font-size: 0.92rem;
+}
+.shelfLinks span {
+  color: var(--wine);
+}
+.shelfLinks a:hover {
+  color: var(--wine);
+}
+.excerpt {
+  scroll-margin-top: 6rem;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 3rem;
+  padding: clamp(2rem, 5vw, 4.5rem) 0;
+}
+.excerpt h2 {
+  font: clamp(2rem, 3.2vw, 3.3rem)/1.1 var(--display);
+  letter-spacing: -0.045em;
+  margin: 0.7rem 0 0.4rem;
+}
+.excerpt p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.excerpt blockquote {
+  font: italic clamp(1.35rem, 2.1vw, 2rem)/1.4 var(--display);
+  margin: 0 0 1rem;
+}
+.excerpt a {
+  color: var(--wine);
+}
+@media (max-width: 750px) {
+  .home {
+    margin-inline: -1rem;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+    padding: 2.5rem 0 1.6rem;
+  }
+  .intro h1 {
+    font-size: clamp(3.6rem, 12vw, 5rem);
+  }
+  .figure {
+    width: min(100%, 420px);
+    justify-self: center;
+  }
+  .shelves {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .shelfLinks {
+    gap: 0.15rem 1.25rem;
+  }
+  .excerpt {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+}
+.sample {
+  margin: 0.75rem 0 1.2rem;
+}
+.sample summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.92rem;
+  color: var(--muted);
+  padding: 0.45rem 0;
+}
+.sample summary:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 4px;
+}
+.sample p {
+  max-width: 58ch;
+  font: 1.06rem/1.65 var(--display);
+  color: var(--ink);
+  margin: 0.7rem 0;
+}

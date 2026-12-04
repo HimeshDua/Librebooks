@@ -1,0 +1,187 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 35rem;
+  aspect-ratio: 1.22;
+  margin-inline: auto;
+}
+
+.castShadow {
+  position: absolute;
+  inset: 19% 10% 1% 11%;
+  background: radial-gradient(ellipse at 48% 68%, rgb(34 22 18 / 28%) 4%, rgb(34 22 18 / 13%) 38%, transparent 69%);
+  filter: blur(3cqw);
+  transform: rotate(-5deg);
+}
+
+.book {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46cqw;
+  aspect-ratio: 0.74;
+  translate: calc(-50% + var(--offset-x)) calc(-50% + var(--offset-y));
+  rotate: var(--tilt);
+}
+
+.terracotta {
+  --offset-x: 11cqw;
+  --offset-y: 1.3cqw;
+  --tilt: 13deg;
+  --cloth-light: #a76146;
+  --cloth: #854b38;
+  --cloth-dark: #643523;
+  --board: #623522;
+  --impression: #d8aa70;
+}
+
+.evergreen {
+  --offset-x: -10cqw;
+  --offset-y: 0.4cqw;
+  --tilt: -12deg;
+  --cloth-light: #415649;
+  --cloth: #263c32;
+  --cloth-dark: #1c3128;
+  --board: #172b22;
+  --impression: #c6ad75;
+}
+
+.plum {
+  --offset-x: -0.8cqw;
+  --offset-y: -1.8cqw;
+  --tilt: -3.5deg;
+  --cloth-light: #623849;
+  --cloth: #4b2939;
+  --cloth-dark: #321b29;
+  --board: #3a1f2e;
+  --foil: #dfbd7b;
+}
+
+.backBoard,
+.pages,
+.cover {
+  position: absolute;
+  border-radius: 3% 1.15% 1.15% 3% / 2% 0.85% 0.85% 2%;
+}
+
+.backBoard {
+  inset: 1.7% 0 0 1.8%;
+  background: var(--board);
+  box-shadow:
+    0 0.15cqw 0.14cqw rgb(26 15 11 / 42%),
+    0.7cqw 2.1cqw 3.8cqw rgb(34 18 14 / 31%),
+    inset 0 0 0 1px rgb(255 235 217 / 13%);
+}
+
+.pages {
+  inset: 2.2% 0.8% 1.15% 1.5%;
+  background:
+    linear-gradient(135deg, transparent 62%, rgb(98 60 30 / 25%)),
+    repeating-linear-gradient(to bottom, #e0cfac 0 1px, #c9b792 1px 2px);
+  box-shadow: inset -0.4cqw -0.4cqw 0.7cqw rgb(108 65 37 / 30%);
+}
+
+.cover {
+  inset: 0 3% 3.5% 0;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 28%) 0%, transparent 3.4%, rgb(255 247 225 / 9%) 5.25%, rgb(0 0 0 / 23%) 6.8%, transparent 8.5%),
+    repeating-linear-gradient(0deg, rgb(255 235 218 / 2%) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(24 13 13 / 7%) 0 1px, transparent 1px 3px),
+    linear-gradient(137deg, var(--cloth-light), var(--cloth) 42%, var(--cloth-dark));
+  box-shadow:
+    0.08cqw 0.2cqw 0.25cqw rgb(38 21 16 / 52%),
+    inset 0 0 0 1px rgb(255 229 217 / 14%),
+    inset 0 -0.5cqw 0.55cqw rgb(0 0 0 / 17%);
+}
+
+.simpleBinding::before,
+.simpleBinding::after {
+  position: absolute;
+  content: '';
+  border: 1px solid var(--impression);
+  border-radius: 2% / 1.5%;
+}
+
+.simpleBinding::before {
+  inset: 7% 8% 7% 10%;
+  opacity: 0.68;
+}
+
+.simpleBinding::after {
+  inset: 9% 10.5% 9% 12.5%;
+  opacity: 0.36;
+}
+
+.foilCover {
+  position: absolute;
+  inset: 2.2% 2.5% 2.2% 6.3%;
+  width: 91.2%;
+  height: 95.6%;
+  color: var(--foil);
+  filter: drop-shadow(0 1px 0 rgb(36 17 25 / 65%));
+}
+
+.title,
+.author {
+  position: absolute;
+  inset-inline: 12% 8%;
+  color: var(--foil);
+  font-family: Georgia, 'Times New Roman', serif;
+  text-align: center;
+  text-shadow: 0 1px 1px #271520;
+}
+
+.title {
+  top: 34.5%;
+  display: grid;
+  justify-items: center;
+  gap: 0.7cqw;
+  font-size: 5.3cqw;
+  line-height: 0.96;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.conjunction {
+  font-size: 0.59em;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+}
+
+.author {
+  top: 81.9%;
+  font-size: 2.02cqw;
+  font-weight: bold;
+  line-height: 1.25;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+@container (max-width: 380px) {
+  .book {
+    width: 50cqw;
+  }
+
+  .terracotta {
+    --offset-x: 10cqw;
+    --offset-y: 0.4cqw;
+    --tilt: 11deg;
+  }
+
+  .evergreen {
+    --offset-x: -9cqw;
+    --tilt: -10deg;
+  }
+
+  .title {
+    font-size: 5.8cqw;
+  }
+
+  .author {
+    font-size: 2.35cqw;
+  }
+}
