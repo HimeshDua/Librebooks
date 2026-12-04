@@ -1,0 +1,291 @@
+.catalog {
+  font-family: var(--font-sans), sans-serif;
+  width: min(100%, 77rem);
+  margin-inline: auto;
+  padding: 0 clamp(0.25rem, 3.5vw, 3.4rem) 3rem;
+  --link: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+  color: var(--foreground);
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  align-items: center;
+  padding: clamp(2.6rem, 5vw, 5rem) 0;
+  border-bottom: 1px solid var(--border);
+}
+.intro h1 {
+  font-size: clamp(2.35rem, 4.45vw, 4.05rem);
+  line-height: 1.04;
+  font-weight: 660;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+.copy > p {
+  color: var(--muted-foreground);
+  line-height: 1.6;
+  margin-top: 1.4rem;
+  max-width: 26rem;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: min(100%, 23rem);
+  padding: 0.25rem 0.4rem 0.25rem 1rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+.search svg {
+  color: var(--muted-foreground);
+  flex: none;
+}
+.search input {
+  min-width: 0;
+  width: 100%;
+  padding: 0.45rem 0;
+  background: transparent;
+}
+.search input::placeholder {
+  color: var(--muted-foreground);
+}
+.search button {
+  cursor: pointer;
+  border-radius: 0.32rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+  padding: 0.48rem 0.9rem;
+}
+.catalog :is(a, input, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.collection {
+  padding: clamp(1.6rem, 3.2vw, 3rem) 0;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.heading h2,
+.subjects h2 {
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  font-weight: 660;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.books {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.8rem, 2vw, 1.75rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.book {
+  display: block;
+}
+.display {
+  height: clamp(11rem, 19vw, 15.6rem);
+  display: grid;
+  place-items: center;
+  padding: 1.1rem;
+  background: var(--muted);
+  border-radius: 0.25rem;
+}
+.cover {
+  height: 100%;
+  width: auto;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 4px 4px rgb(0 0 0 / 26%));
+}
+.book h3 {
+  margin: 0.75rem 0 0.2rem;
+  font-size: clamp(1rem, 1.4vw, 1.24rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.book p {
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+}
+.book:hover h3,
+.more:hover,
+.subjects a:hover {
+  color: var(--link);
+}
+.subjects {
+  border-top: 1px solid var(--border);
+  padding: 1.4rem 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+.subjects h2 {
+  font-size: 1.1rem;
+}
+.subjects ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+.subjects a {
+  display: inline-block;
+  padding: 0.4rem 0;
+  font-size: 0.92rem;
+}
+@media (max-width: 800px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 1.7rem;
+    padding-block: 2.4rem 1.8rem;
+  }
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.4rem;
+  }
+  .display {
+    height: clamp(10rem, 35vw, 14rem);
+  }
+}
+@media (max-width: 400px) {
+  .subjects {
+    gap: 0.6rem;
+  }
+  .display {
+    padding: 0.85rem;
+  }
+}
+
+.intro h1 span {
+  display: block;
+  color: var(--primary);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+  flex-wrap: wrap;
+  margin-top: 1.8rem;
+}
+.actions a,
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.6rem;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.actions .primary {
+  padding: 0.85rem 1.1rem;
+  background: color-mix(in oklab, var(--primary) 84%, black);
+  color: var(--primary-foreground);
+  border-radius: 0.5rem;
+}
+.primary:hover {
+  background: color-mix(in oklab, var(--primary) 76%, black);
+}
+.actions a:not(.primary):hover {
+  color: var(--link);
+}
+.filters {
+  display: flex;
+  gap: 1.45rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.filters button {
+  margin-bottom: -1px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--muted-foreground);
+  min-height: 44px;
+  font-size: 0.93rem;
+  font-weight: 550;
+}
+.filters button[aria-pressed='true'] {
+  color: var(--link);
+  border-color: currentColor;
+}
+.filters button:hover {
+  color: var(--foreground);
+}
+.more {
+  margin-top: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .actions a,
+  .search button {
+    transition:
+      transform 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .actions a:active,
+  .search button:active {
+    transform: scale(0.96);
+  }
+  .books li {
+    animation: arrive 230ms ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.4;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .copy {
+    max-width: 34rem;
+  }
+  .intro h1 {
+    font-size: clamp(2.4rem, 8.5vw, 4rem);
+  }
+  .copy > p {
+    margin-top: 1rem;
+  }
+  .actions {
+    margin-top: 1.2rem;
+    gap: 0.5rem 1rem;
+  }
+  .intro > div:last-child {
+    width: min(100%, 32rem);
+    justify-self: center;
+  }
+}
+@media (max-width: 620px) {
+  .collection .heading {
+    align-items: stretch;
+    flex-direction: column;
+    margin-bottom: 0.7rem;
+  }
+  .heading .search {
+    width: 100%;
+    max-width: none;
+  }
+  .filters {
+    gap: 1rem;
+  }
+  .actions a {
+    font-size: 0.85rem;
+  }
+}
+.intro [data-book-stage] {
+  padding-inline: 0.4rem;
+  padding-top: 11%;
+  margin-top: -7%;
+}
