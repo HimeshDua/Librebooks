@@ -1,78 +1,83 @@
 import Link from 'next/link';
-import BookStage from './book-stage';
-import styles from './landing.module.css';
-import {shelves} from './hero.data';
+import ReadingPlate from './reading-plate';
+import {readings, shelves} from './hero.data';
+import s from './landing.module.css';
 
-export default function Hero() {
+export default function Hero({opening}: {opening?: string}) {
+  const book = readings.find((item) => item.subject === opening) ?? readings[0];
+  const plate = String(readings.indexOf(book) + 1).padStart(2, '0');
   return (
-    <div className={styles.home}>
-      <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.intro}>
-          <span className={styles.kicker}>
-            <i aria-hidden="true" /> A PUBLIC-DOMAIN COLLECTION
-          </span>
-          <h1 id="home-title">
-            Get lost in a <em>good book.</em>
-          </h1>
-          <p>
-            Discover free public-domain classics, from familiar favorites to stories you’ve never
-            heard of. Open a book and read at your own pace.
-          </p>
-          <div className={styles.actions}>
-            <Link className={styles.primary} href="/library">
-              Explore the library <span aria-hidden="true">→</span>
-            </Link>
-            <a className={styles.secondary} href="#first-page">
-              Preview the book <span aria-hidden="true">↓</span>
-            </a>
+    <div className={s.room}>
+      <header className={s.mast}>
+        <h1>
+          The Reading Room<span>.</span>
+        </h1>
+        <Link href="/library">
+          Browse the library <span aria-hidden="true">↗</span>
+        </Link>
+      </header>
+      <div className={s.spread}>
+        <aside className={s.contents}>
+          <h2>On the reading table</h2>
+          <p>Choose a free classic and try its first page.</p>
+          <nav aria-label="Book openings" className={s.index}>
+            {readings.map((item, i) => (
+              <Link
+                key={item.subject}
+                href={'/?opening=' + item.subject + '#opening'}
+                aria-current={book === item ? 'page' : undefined}
+              >
+                <span className={s.number}>{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.author}</small>
+                </span>
+                {book === item && (
+                  <span className={s.mark} aria-hidden="true">
+                    ●
+                  </span>
+                )}
+              </Link>
+            ))}
+          </nav>
+        </aside>
+        <article
+          id="opening"
+          tabIndex={-1}
+          className={s.page}
+          aria-label={book.title + ' opening passage'}
+        >
+          <div className={s.running}>
+            <span>{book.title}</span>
+            <span>{book.year}</span>
           </div>
-        </div>
-        <figure className={styles.figure}>
-          <BookStage />
-          <figcaption>
-            FROM THE SHELVES <i /> <span>Jane Austen, 1813</span>
-          </figcaption>
-        </figure>
-      </section>
-      <section className={styles.shelves} aria-labelledby="shelf-heading">
-        <h2 id="shelf-heading">Browse by shelf</h2>
-        <div className={styles.shelfLinks}>
-          {shelves.map(([label, category]) => (
-            <Link key={category} href={'/library?category=' + encodeURIComponent(category)}>
-              {label}
-              <span aria-hidden="true">↗</span>
+          <div className={s.leaf} key={book.subject}>
+            <div className={s.plate}>
+              <ReadingPlate subject={book.subject} />
+            </div>
+            <h2>{book.chapter}</h2>
+            <div className={s.prose}>
+              {book.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </div>
+          <div className={s.foot}>
+            <Link href={'/read/' + book.gutenbergId}>
+              Open the book <span aria-hidden="true">→</span>
             </Link>
-          ))}
-        </div>
-      </section>
-      <section className={styles.excerpt} id="first-page" aria-labelledby="excerpt-title">
-        <div>
-          <small className={styles.kicker}>THE OPENING PAGE</small>
-          <h2 id="excerpt-title">Pride and Prejudice</h2>
-          <p>Jane Austen · Chapter I</p>
-        </div>
-        <div>
-          <blockquote>
-            “It is a truth universally acknowledged, that a single man in possession of a good
-            fortune, must be in want of a wife.”
-          </blockquote>
-          <details className={styles.sample}>
-            <summary>Read a little further</summary>
-            <p>
-              However little known the feelings or views of such a man may be on his first entering
-              a neighbourhood, this truth is so well fixed in the minds of the surrounding families,
-              that he is considered the rightful property of some one or other of their daughters.
-            </p>
-            <p>
-              “My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield
-              Park is let at last?”
-            </p>
-          </details>
-          <Link href="/library?q=Pride%20and%20Prejudice">
-            Find the book <span aria-hidden="true">→</span>
+            <span>Leaf {plate}</span>
+          </div>
+        </article>
+      </div>
+      <nav aria-label="Library shelves" className={s.shelves}>
+        <h2>Browse the shelves</h2>
+        {shelves.map(([label, category]) => (
+          <Link key={category} href={'/library?category=' + encodeURIComponent(category)}>
+            {label}
           </Link>
-        </div>
-      </section>
+        ))}
+      </nav>
     </div>
   );
 }
