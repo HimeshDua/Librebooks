@@ -1,8 +1,11 @@
 .catalog {
   font-family: var(--font-sans), sans-serif;
-  width: min(100%, 77rem);
+  width: min(100%, 80rem);
   margin-inline: auto;
-  padding: 0 clamp(0.25rem, 3.5vw, 3.4rem) 3rem;
+  padding: 0 clamp(0.25rem, 2vw, 1.5rem) 1rem;
+  --control-radius: calc(var(--radius) - 2px);
+  --control-line: color-mix(in srgb, var(--foreground) 18%, transparent);
+  --control-shadow: 0 1px 2px rgb(0 0 0 / 9%);
   --link: color-mix(in oklab, var(--primary) 88%, var(--foreground));
   color: var(--foreground);
 }
@@ -33,31 +36,52 @@
   align-items: center;
   gap: 0.65rem;
   width: min(100%, 23rem);
-  padding: 0.25rem 0.4rem 0.25rem 1rem;
+  position: relative;
   background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 0.55rem;
+  border: 0;
 }
 .search svg {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
   color: var(--muted-foreground);
   flex: none;
 }
 .search input {
   min-width: 0;
+  flex: 1;
   width: 100%;
-  padding: 0.45rem 0;
+  height: 36px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
   background: transparent;
 }
 .search input::placeholder {
   color: var(--muted-foreground);
 }
-.search button {
+.search button,
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--control-radius);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.25rem;
   cursor: pointer;
-  border-radius: 0.32rem;
-  background: var(--foreground);
-  color: var(--background);
-  font-weight: 600;
-  padding: 0.48rem 0.9rem;
+  background: var(--background);
+  box-shadow:
+    0 0 0 1px var(--control-line),
+    var(--control-shadow);
+}
+.search button:hover,
+.actions a:not(.primary):hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 .catalog :is(a, input, button):focus-visible {
   outline: 2px solid var(--ring);
@@ -93,12 +117,12 @@
   display: block;
 }
 .display {
-  height: clamp(11rem, 19vw, 15.6rem);
+  height: clamp(12rem, 21vw, 17rem);
   display: grid;
   place-items: center;
-  padding: 1.1rem;
-  background: var(--muted);
-  border-radius: 0.25rem;
+  padding: 1rem;
+  background: linear-gradient(180deg, transparent 0%, var(--muted) 100%);
+  border-radius: var(--control-radius);
 }
 .cover {
   height: 100%;
@@ -177,67 +201,92 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 1.3rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   margin-top: 1.8rem;
 }
-.actions a,
-.more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 0.6rem;
-  font-size: 0.93rem;
-  font-weight: 600;
+.actions a {
+  height: 40px;
+  padding-inline: 16px;
 }
-.actions .primary {
-  padding: 0.85rem 1.1rem;
-  background: color-mix(in oklab, var(--primary) 84%, black);
+.actions .primary,
+:global(body):has(.catalog) :global(#header) :global(a[href='/auth/sign-up']) {
+  --fill: color-mix(in oklab, var(--primary) 85%, black);
+  --edge: color-mix(in oklab, var(--primary) 68%, black);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
   color: var(--primary-foreground);
-  border-radius: 0.5rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--fill) 91%, white),
+    var(--fill) 80%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent),
+    0 0 0 1px var(--edge),
+    0 1px 2px rgb(0 0 0 / 12%);
 }
-.primary:hover {
-  background: color-mix(in oklab, var(--primary) 76%, black);
+.actions .primary:hover,
+:global(body):has(.catalog) :global(#header) :global(a[href='/auth/sign-up']:hover) {
+  background: var(--fill);
 }
-.actions a:not(.primary):hover {
-  color: var(--link);
+.actions a:active,
+.search button:active {
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 15%),
+    0 0 0 1px var(--control-line);
 }
 .filters {
-  display: flex;
-  gap: 1.45rem;
-  margin-bottom: 1.4rem;
-  border-bottom: 1px solid var(--border);
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 .filters button {
-  margin-bottom: -1px;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
+  padding: 0 12px;
+  height: 34px;
+  border-radius: var(--control-radius);
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--muted-foreground);
-  min-height: 44px;
-  font-size: 0.93rem;
-  font-weight: 550;
-}
-.filters button[aria-pressed='true'] {
-  color: var(--link);
-  border-color: currentColor;
 }
 .filters button:hover {
   color: var(--foreground);
 }
-.more {
-  margin-top: 1rem;
+.filters button[aria-pressed='true'] {
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--control-shadow);
 }
+.shelfBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.heading h2 {
+  scroll-margin-top: 6rem;
+}
+:global(main):has(> .catalog) {
+  min-height: auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .actions a,
-  .search button {
-    transition:
-      transform 150ms ease-out,
-      background-color 150ms ease-out;
-  }
-  .actions a:active,
-  .search button:active {
-    transform: scale(0.96);
-  }
   .books li {
     animation: arrive 230ms ease-out;
   }
@@ -260,7 +309,7 @@
   }
   .actions {
     margin-top: 1.2rem;
-    gap: 0.5rem 1rem;
+    gap: 0.7rem;
   }
   .intro > div:last-child {
     width: min(100%, 32rem);
@@ -277,15 +326,49 @@
     width: 100%;
     max-width: none;
   }
-  .filters {
-    gap: 1rem;
-  }
+
   .actions a {
     font-size: 0.85rem;
+    padding-inline: 10px;
   }
 }
 .intro [data-book-stage] {
   padding-inline: 0.4rem;
-  padding-top: 11%;
-  margin-top: -7%;
+  padding-top: 14%;
+  margin-top: -8%;
+}
+
+@media (max-width: 440px) {
+  .filters button {
+    padding-inline: 7px;
+    font-size: 0.79rem;
+    height: 38px;
+  }
+  .more {
+    font-size: 0.8rem;
+  }
+  .search button,
+  .search input {
+    height: 40px;
+  }
+}
+@media (max-width: 370px) {
+  .filters {
+    width: 100%;
+  }
+  .filters button {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .shelfBar {
+    gap: 0.3rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cover {
+    transition: transform 220ms ease-out;
+  }
+  .book:hover .cover {
+    transform: translateY(-4px);
+  }
 }

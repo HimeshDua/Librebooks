@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect, useId, useRef, useState} from 'react';
+import Link from 'next/link';
 import ReadingPlate from './reading-plate';
 import styles from './book-stage.module.css';
 
@@ -29,19 +30,24 @@ export default function BookStage() {
 
   return (
     <div className={styles.stage} data-open={isOpen}>
-      <button
-        className={styles.toggle}
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={bookId}
-        aria-label={`${action}: Moby-Dick`}
-        onFocus={() => {
-          hasInteracted.current = true;
-        }}
-        onClick={toggleBook}
-      >
-        {action}
-      </button>
+      <div className={styles.controls}>
+        <button
+          className={styles.toggle}
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={bookId}
+          aria-label={`${action}: Moby-Dick`}
+          onFocus={() => {
+            hasInteracted.current = true;
+          }}
+          onClick={toggleBook}
+        >
+          {action}
+        </button>
+        <Link href="/read/2701">
+          Read Moby-Dick <span aria-hidden="true">→</span>
+        </Link>
+      </div>
       <div id={bookId} className={styles.scene}>
         <div className={styles.shadow} aria-hidden="true" />
         <div className={styles.book}>
@@ -58,7 +64,15 @@ export default function BookStage() {
               </div>
               <p className={styles.coverAuthor}>Herman Melville</p>
             </div>
-            <div className={styles.insideCover} aria-hidden={!isOpen}>
+            <div className={styles.insideCover} aria-hidden="true">
+              <div className={styles.endpaper} />
+            </div>
+          </div>
+          <div className={styles.leaf}>
+            <div className={styles.dedication} aria-hidden="true">
+              For Nathaniel Hawthorne
+            </div>
+            <div className={styles.verso} aria-hidden={!isOpen}>
               <div className={styles.titlePage}>
                 <p className={styles.titlePageTitle}>Moby-Dick</p>
                 <p className={styles.titlePageSubtitle}>or, The Whale</p>
@@ -77,7 +91,7 @@ export default function BookStage() {
               <p className={styles.chapterNumber}>Chapter One</p>
               <p className={styles.chapterTitle}>Loomings</p>
               <p className={styles.excerpt}>
-                Call me Ishmael.
+                <span className={styles.firstLine}>Call me Ishmael.</span>
                 <span className={styles.continuation}>
                   {' '}
                   Some years ago—never mind how long precisely—having little or no money in my

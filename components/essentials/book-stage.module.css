@@ -21,7 +21,7 @@
   --paper: var(--card);
   --paper-ink: var(--card-foreground);
   --foil: var(--primary-foreground);
-  --turn-time: 1200ms;
+  --turn-time: 1650ms;
   --turn-ease: cubic-bezier(0.48, 0.12, 0.23, 1);
 
   position: relative;
@@ -74,7 +74,7 @@
   inset-inline-start: 50%;
   inline-size: 45cqw;
   block-size: 60cqw;
-  transform: translate3d(-50%, -50%, 0) rotateZ(-7deg) rotateX(15deg) rotateY(-11deg);
+  transform: translate3d(-54%, -50%, 0) rotateZ(-7deg) rotateX(15deg) rotateY(-11deg) scale(1.08);
   transform-origin: left center;
   transform-style: preserve-3d;
 }
@@ -233,7 +233,8 @@
 }
 
 .coverEngraving {
-  inset-block-start: 49.5%;
+  inset-block-start: 45%;
+  inset-inline: 7% 5%;
   filter: drop-shadow(0 0.16cqw 0 var(--binding-shadow));
 }
 
@@ -319,6 +320,7 @@
 
 .chapterPage {
   inset: 0;
+  transform: translateZ(0);
   padding: 5.7cqw 5.15cqw 4.7cqw 6.1cqw;
   border-radius: 0.72cqw 0.5cqw 0.55cqw 1cqw;
   background-image: linear-gradient(
@@ -387,16 +389,19 @@
 
 .toggle {
   z-index: 1;
-  grid-area: 2 / 1;
+
   align-self: start;
-  min-block-size: 2.75rem;
+  min-block-size: 36px;
   padding-inline: 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 0;
+  border-radius: var(--control-radius);
+  box-shadow:
+    0 0 0 1px var(--control-line),
+    var(--control-shadow);
   background: var(--background);
   color: var(--foreground);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -431,14 +436,31 @@
     transition: transform var(--turn-time) var(--turn-ease);
   }
 
+  .leaf {
+    transition: transform var(--turn-time) cubic-bezier(0.64, 0.01, 0.68, 1);
+  }
+  .hingedCover {
+    transition-timing-function: cubic-bezier(0.24, 0.02, 0.22, 1);
+  }
+  .stage[data-open='false'] .leaf {
+    transition-timing-function: cubic-bezier(0.24, 0.02, 0.22, 1);
+  }
+  .stage[data-open='false'] .hingedCover {
+    transition-timing-function: cubic-bezier(0.64, 0.01, 0.68, 1);
+  }
+  .firstLine {
+    transition: background-size 160ms ease-out;
+  }
+  .stage[data-open='true'] .firstLine {
+    transition: background-size 460ms 1450ms ease-out;
+  }
   .toggle {
     transition: background-color 160ms ease-out;
   }
 }
 
 .toggle {
-  min-inline-size: 7rem;
-  margin-top: 0.6rem;
+  min-inline-size: 6.5rem;
 }
 @container (max-width: 440px) {
   .continuation,
@@ -476,4 +498,71 @@
     width: 100%;
     margin-top: 6cqw;
   }
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: translateZ(0.32cqw) rotateY(0deg);
+}
+.stage[data-open='true'] .leaf {
+  transform: translateZ(0.96cqw) rotateY(-180deg);
+}
+.verso,
+.dedication {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.verso {
+  transform: rotateY(180deg);
+}
+.dedication,
+.endpaper {
+  position: absolute;
+  inset: 2% 2.5% 2% 1%;
+  border-radius: 0.5cqw;
+  background: linear-gradient(90deg, var(--page-fold), var(--paper) 12%);
+  color: var(--paper-ink);
+}
+.dedication {
+  padding: 22cqw 5cqw 0;
+  text-align: center;
+  font-size: max(10px, 2.1cqw);
+  font-style: italic;
+  box-shadow: 0.4cqw 0.4cqw 1.4cqw rgb(0 0 0 / 18%);
+}
+.endpaper {
+  inset: 2% 1% 2% 2.5%;
+  background: linear-gradient(270deg, var(--page-fold), var(--paper) 14%);
+}
+.firstLine {
+  background: linear-gradient(color-mix(in srgb, var(--primary) 20%, transparent) 0 0) left center /
+    0% 100% no-repeat;
+}
+.stage[data-open='true'] .firstLine {
+  background-size: 100% 100%;
+}
+
+.controls {
+  grid-area: 2 / 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  z-index: 1;
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+.controls a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+}
+.controls a:hover {
+  color: var(--link);
 }

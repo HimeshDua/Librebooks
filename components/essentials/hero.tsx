@@ -15,14 +15,14 @@ export default function CatalogHome() {
             Read the classics <span>for free.</span>
           </h1>
           <p>
-            Open a book in your browser. LibreBooks saves your place on this device, so you can pick
-            up where you left off.
+            Read in your browser. When you return on the same device, LibreBooks remembers your
+            page.
           </p>
           <div className={s.actions}>
             <Link href="/library" className={s.primary}>
               Explore the library <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/read/2701">Read Moby-Dick</Link>
+            <Link href="#collection-title">Featured books</Link>
           </div>
         </div>
         <div className="ss-stage" data-book-stage="">
@@ -31,7 +31,9 @@ export default function CatalogHome() {
       </header>
       <section aria-labelledby="collection-title" className={s.collection}>
         <div className={s.heading}>
-          <h2 id="collection-title">Find your next book</h2>
+          <h2 id="collection-title" tabIndex={-1}>
+            Find your next book
+          </h2>
           <form
             className={s.search}
             action="/library"
