@@ -1,14 +1,26 @@
 .stage {
   --scene-ratio: 1.38;
   --scene-height: calc(100cqw / var(--scene-ratio));
-  --board-blue: #173d9d;
-  --cloth: linear-gradient(135deg, #3261ee, #204cd4 48%, #173bb0);
+  --board: color-mix(in oklab, var(--primary) 72%, black);
+  --binding-shadow: color-mix(in oklab, var(--primary) 48%, black);
+  --page-edge: color-mix(in oklab, var(--card) 82%, var(--card-foreground));
+  --page-fold: color-mix(in oklab, var(--card) 68%, var(--card-foreground));
+  --cloth: linear-gradient(
+    135deg,
+    var(--primary),
+    color-mix(in oklab, var(--primary) 85%, black) 48%,
+    var(--board)
+  );
   --weave:
-    repeating-linear-gradient(0deg, rgb(236 243 255 / 7%) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(6 20 79 / 9%) 0 1px, transparent 1px 3px);
-  --paper: #f5eedc;
-  --paper-ink: #30271e;
-  --foil: #ffedbb;
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--foil) 7%, transparent) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 9%) 0 1px, transparent 1px 3px);
+  --paper: var(--card);
+  --paper-ink: var(--card-foreground);
+  --foil: var(--primary-foreground);
   --turn-time: 1200ms;
   --turn-ease: cubic-bezier(0.48, 0.12, 0.23, 1);
 
@@ -35,12 +47,7 @@
 .shadow {
   position: absolute;
   inset: 48% 9% 5%;
-  background: radial-gradient(
-    ellipse,
-    rgb(25 30 57 / 38%) 5%,
-    rgb(25 30 57 / 16%) 48%,
-    transparent 72%
-  );
+  background: radial-gradient(ellipse, rgb(0 0 0 / 38%) 5%, rgb(0 0 0 / 16%) 48%, transparent 72%);
   filter: blur(1.9cqw);
   transform: translate(1cqw, 2cqw) rotate(-7deg) scaleX(0.67);
 }
@@ -56,7 +63,11 @@
 .book {
   --page-depth: 4.4cqw;
   --board-radius: 2.4% 1.5% 1.7% 2.4%;
-  --edge-paper: repeating-linear-gradient(90deg, #d2bd97 0 0.12cqw, #ebdec1 0.12cqw 0.32cqw);
+  --edge-paper: repeating-linear-gradient(
+    90deg,
+    var(--page-edge) 0 0.12cqw,
+    var(--muted) 0.12cqw 0.32cqw
+  );
 
   position: absolute;
   inset-block-start: 52%;
@@ -76,10 +87,10 @@
   position: absolute;
   inset: 0;
   border-radius: var(--board-radius);
-  background: var(--weave), var(--board-blue);
+  background: var(--weave), var(--board);
   box-shadow:
-    0 0.5cqw 0 #102a70,
-    inset 0 0 0 1px rgb(176 200 255 / 39%);
+    0 0.5cqw 0 var(--binding-shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--foil) 39%, transparent);
   transform: translateZ(calc(0px - var(--page-depth) - 0.5cqw));
 }
 
@@ -89,9 +100,10 @@
   inset-inline-start: -1.2cqw;
   inline-size: 4.7cqw;
   border-radius: 0.95cqw 0.5cqw 0.5cqw 0.95cqw;
-  background: var(--weave), linear-gradient(90deg, #10296d, #2652c8 52%, #14378f);
+  background:
+    var(--weave), linear-gradient(90deg, var(--binding-shadow), var(--primary) 52%, var(--board));
   transform: translateZ(-2.1cqw) rotateY(32deg);
-  box-shadow: inset 0 -0.4cqw 0 #10276b;
+  box-shadow: inset 0 -0.4cqw 0 var(--binding-shadow);
 }
 
 .pageBlock {
@@ -104,7 +116,7 @@
 .headEdge,
 .tailEdge {
   position: absolute;
-  background: linear-gradient(90deg, rgb(68 41 23 / 19%), transparent 52%), var(--edge-paper);
+  background: linear-gradient(90deg, rgb(0 0 0 / 19%), transparent 52%), var(--edge-paper);
 }
 
 .foreEdge {
@@ -120,8 +132,8 @@
   inset-inline: 0;
   block-size: var(--page-depth);
   background:
-    linear-gradient(90deg, rgb(68 41 23 / 32%), transparent 18%, rgb(68 41 23 / 15%)),
-    repeating-linear-gradient(0deg, #c8b48e 0 0.11cqw, #e6d5b2 0.11cqw 0.28cqw);
+    linear-gradient(90deg, rgb(0 0 0 / 32%), transparent 18%, rgb(0 0 0 / 15%)),
+    repeating-linear-gradient(0deg, var(--page-edge) 0 0.11cqw, var(--muted) 0.11cqw 0.28cqw);
 }
 
 .headEdge {
@@ -161,19 +173,19 @@
   background:
     linear-gradient(
       90deg,
-      rgb(7 22 68 / 46%),
+      rgb(0 0 0 / 46%),
       transparent 3.2%,
-      rgb(200 218 255 / 18%) 4.7%,
-      rgb(8 24 74 / 51%) 6.1%,
+      color-mix(in srgb, var(--foil) 18%, transparent) 4.7%,
+      rgb(0 0 0 / 51%) 6.1%,
       transparent 8.1%
     ),
     var(--weave), var(--cloth);
   box-shadow:
-    inset 0 0 0 1px rgb(175 198 255 / 53%),
-    inset 0 -0.6cqw 0 rgb(11 32 104 / 53%),
-    0 0.38cqw 0.58cqw rgb(10 24 70 / 42%);
+    inset 0 0 0 1px color-mix(in srgb, var(--foil) 53%, transparent),
+    inset 0 -0.6cqw 0 rgb(0 0 0 / 53%),
+    0 0.38cqw 0.58cqw rgb(0 0 0 / 42%);
   text-align: center;
-  text-shadow: 0 0.22cqw 0 #1a348c;
+  text-shadow: 0 0.22cqw 0 var(--binding-shadow);
 }
 
 .cover::before,
@@ -222,7 +234,7 @@
 
 .coverEngraving {
   inset-block-start: 49.5%;
-  filter: drop-shadow(0 0.16cqw 0 #183387);
+  filter: drop-shadow(0 0.16cqw 0 var(--binding-shadow));
 }
 
 .coverEngraving svg,
@@ -243,10 +255,11 @@
 
 .insideCover {
   border-radius: 1.5% 2.4% 2.4% 1.7%;
-  background: var(--weave), linear-gradient(104deg, var(--board-blue) 60%, #173681 93%, #101e51);
+  background:
+    var(--weave), linear-gradient(104deg, var(--board) 60%, var(--board) 93%, var(--binding-shadow));
   box-shadow:
-    inset 0 0 0 1px rgb(176 200 255 / 37%),
-    0 0.43cqw 0 #132968;
+    inset 0 0 0 1px color-mix(in srgb, var(--foil) 37%, transparent),
+    0 0.43cqw 0 var(--binding-shadow);
   transform: rotateY(180deg);
 }
 
@@ -262,10 +275,16 @@
   inset: 2.15% 1.3% 2.2% 2.6%;
   padding: 11cqw 6.1cqw 5cqw 4.9cqw;
   border-radius: 0.5cqw 0.85cqw 0.7cqw 0.5cqw;
-  background-image: linear-gradient(90deg, #ede2c8, transparent 11% 83%, #e7d9bc 94%, #bda885);
+  background-image: linear-gradient(
+    90deg,
+    var(--muted),
+    transparent 11% 83%,
+    var(--page-edge) 94%,
+    var(--page-fold)
+  );
   box-shadow:
-    inset 0 0 0 1px rgb(116 86 50 / 19%),
-    0.2cqw 0.45cqw 0 rgb(19 35 88 / 24%);
+    inset 0 0 0 1px rgb(0 0 0 / 19%),
+    0.2cqw 0.45cqw 0 rgb(0 0 0 / 24%);
 }
 
 .titlePageTitle,
@@ -286,7 +305,7 @@
 .titlePageEngraving {
   inline-size: 92%;
   margin: 4.5cqw auto 0;
-  color: #69583e;
+  color: var(--muted-foreground);
 }
 
 .titlePageAuthor {
@@ -304,13 +323,13 @@
   border-radius: 0.72cqw 0.5cqw 0.55cqw 1cqw;
   background-image: linear-gradient(
     90deg,
-    #bba583 0%,
-    #ded0b1 4%,
-    #ede2c8 11%,
+    var(--page-fold) 0%,
+    var(--page-edge) 4%,
+    var(--muted) 11%,
     transparent 24% 87%,
-    #eee3c9
+    var(--muted)
   );
-  box-shadow: inset 0 0 0 1px rgb(115 87 48 / 16%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 16%);
 }
 
 .chapterNumber {
@@ -332,7 +351,7 @@
 .excerpt::first-letter {
   float: left;
   margin: 0.26cqw 0.44cqw 0 0;
-  color: #193f9b;
+  color: var(--primary);
   font-size: 5.8cqw;
   line-height: 0.76;
 }
@@ -350,7 +369,13 @@
   inset-inline-start: 18%;
   inline-size: 2.15cqw;
   block-size: 6.3cqw;
-  background: linear-gradient(90deg, #6c111a, #c52a39 22%, #ac192a 67%, #801722);
+  background: linear-gradient(
+    90deg,
+    var(--binding-shadow),
+    var(--primary) 22%,
+    var(--board) 67%,
+    var(--binding-shadow)
+  );
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
   transform: translateZ(-2.2cqw) rotate(8deg);
   transform-origin: center top;

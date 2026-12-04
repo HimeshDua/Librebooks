@@ -3,11 +3,8 @@
   width: min(100%, 77rem);
   margin-inline: auto;
   padding: 0 clamp(0.25rem, 3.5vw, 3.4rem) 3rem;
-  --blue: #244bd6;
-  --ink: var(--foreground);
-  --soft: var(--muted-foreground);
-  --line: var(--border);
-  color: var(--ink);
+  --link: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+  color: var(--foreground);
 }
 .intro {
   display: grid;
@@ -15,7 +12,7 @@
   gap: clamp(1rem, 3vw, 3rem);
   align-items: center;
   padding: clamp(2.6rem, 5vw, 5rem) 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
 .intro h1 {
   font-size: clamp(2.35rem, 4.45vw, 4.05rem);
@@ -25,7 +22,7 @@
   text-wrap: balance;
 }
 .copy > p {
-  color: var(--soft);
+  color: var(--muted-foreground);
   line-height: 1.6;
   margin-top: 1.4rem;
   max-width: 26rem;
@@ -38,11 +35,11 @@
   width: min(100%, 23rem);
   padding: 0.25rem 0.4rem 0.25rem 1rem;
   background: var(--background);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 0.55rem;
 }
 .search svg {
-  color: var(--soft);
+  color: var(--muted-foreground);
   flex: none;
 }
 .search input {
@@ -52,7 +49,7 @@
   background: transparent;
 }
 .search input::placeholder {
-  color: var(--soft);
+  color: var(--muted-foreground);
 }
 .search button {
   cursor: pointer;
@@ -63,7 +60,7 @@
   padding: 0.48rem 0.9rem;
 }
 .catalog :is(a, input, button):focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 .collection {
@@ -100,29 +97,8 @@
   display: grid;
   place-items: center;
   padding: 1.1rem;
-  background: #e9e6df;
+  background: var(--muted);
   border-radius: 0.25rem;
-}
-.books li:nth-child(2) .display {
-  background: #e2e7e0;
-}
-.books li:nth-child(3) .display {
-  background: #e3e7ec;
-}
-.books li:nth-child(4) .display {
-  background: #f0e7d0;
-}
-:global(.dark) .display {
-  background: #393532;
-}
-:global(.dark) .books li:nth-child(2) .display {
-  background: #303a35;
-}
-:global(.dark) .books li:nth-child(3) .display {
-  background: #30363f;
-}
-:global(.dark) .books li:nth-child(4) .display {
-  background: #3c372c;
 }
 .cover {
   height: 100%;
@@ -130,7 +106,7 @@
   min-height: 0;
   max-width: 100%;
   object-fit: contain;
-  filter: drop-shadow(1px 4px 4px #0004);
+  filter: drop-shadow(1px 4px 4px rgb(0 0 0 / 26%));
 }
 .book h3 {
   margin: 0.75rem 0 0.2rem;
@@ -141,15 +117,15 @@
 }
 .book p {
   font-size: 0.88rem;
-  color: var(--soft);
+  color: var(--muted-foreground);
 }
 .book:hover h3,
 .more:hover,
 .subjects a:hover {
-  color: var(--blue);
+  color: var(--link);
 }
 .subjects {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   padding: 1.4rem 0;
   display: flex;
   align-items: baseline;
@@ -194,12 +170,9 @@
   }
 }
 
-:global(.dark) .catalog {
-  --blue: #95b1ff;
-}
 .intro h1 span {
   display: block;
-  color: var(--blue);
+  color: var(--primary);
 }
 .actions {
   display: flex;
@@ -219,37 +192,37 @@
 }
 .actions .primary {
   padding: 0.85rem 1.1rem;
-  background: #244bd6;
-  color: white;
+  background: color-mix(in oklab, var(--primary) 84%, black);
+  color: var(--primary-foreground);
   border-radius: 0.5rem;
 }
 .primary:hover {
-  background: #193bae;
+  background: color-mix(in oklab, var(--primary) 76%, black);
 }
 .actions a:not(.primary):hover {
-  color: var(--blue);
+  color: var(--link);
 }
 .filters {
   display: flex;
   gap: 1.45rem;
   margin-bottom: 1.4rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
 .filters button {
   margin-bottom: -1px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
-  color: var(--soft);
+  color: var(--muted-foreground);
   min-height: 44px;
   font-size: 0.93rem;
   font-weight: 550;
 }
 .filters button[aria-pressed='true'] {
-  color: var(--blue);
+  color: var(--link);
   border-color: currentColor;
 }
 .filters button:hover {
-  color: var(--ink);
+  color: var(--foreground);
 }
 .more {
   margin-top: 1rem;
