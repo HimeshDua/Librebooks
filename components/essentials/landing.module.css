@@ -6,7 +6,7 @@
   --rule: #b9baaa;
   --accent: #8e3928;
   --leaf-ink: #28372e;
-  --serif: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans), sans-serif;
   color: var(--ink);
   background: var(--ground);
   padding: clamp(1rem, 3vw, 3rem) clamp(1rem, 5vw, 5rem) 2rem;
@@ -36,7 +36,9 @@
 }
 .mast h1 {
   margin: 0;
-  font: normal clamp(2.5rem, 5vw, 5.2rem)/1 var(--serif);
+  font-size: clamp(2.5rem, 5vw, 5.2rem);
+  line-height: 1;
+  font-weight: 400;
   letter-spacing: -0.065em;
 }
 .mast h1 span {
@@ -71,7 +73,9 @@
 }
 .contents h2,
 .shelves h2 {
-  font: normal 1.6rem/1.15 var(--serif);
+  font-size: 1.6rem;
+  line-height: 1.15;
+  font-weight: 400;
   letter-spacing: -0.04em;
 }
 .contents > p {
@@ -92,7 +96,9 @@
   border-bottom: 1px solid var(--rule);
 }
 .index strong {
-  font: normal clamp(1.12rem, 1.5vw, 1.5rem)/1.2 var(--serif);
+  font-size: clamp(1.12rem, 1.5vw, 1.5rem);
+  line-height: 1.2;
+  font-weight: 400;
 }
 .index small {
   display: block;
@@ -104,9 +110,9 @@
 .mark,
 .running,
 .foot > span {
-  font:
-    normal 0.68rem/1.4 ui-monospace,
-    monospace;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 .number {
   color: var(--muted);
@@ -160,12 +166,16 @@
 }
 .leaf h2 {
   text-align: center;
-  font: normal clamp(1.9rem, 3.3vw, 3.7rem)/1.1 var(--serif);
+  font-size: clamp(1.9rem, 3.3vw, 3.7rem);
+  line-height: 1.1;
+  font-weight: 400;
   letter-spacing: -0.05em;
   margin: 0 0 1.1rem;
 }
 .prose {
-  font: normal clamp(1.06rem, 1.35vw, 1.25rem)/1.57 var(--serif);
+  font-size: clamp(1.06rem, 1.35vw, 1.25rem);
+  line-height: 1.57;
+  font-weight: 400;
 }
 .prose p + p {
   text-indent: 1.5em;
