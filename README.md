@@ -82,7 +82,7 @@ cd Librebooks
 ### Install Dependencies
 
 ```bash
-npm install
+pnpm install --frozen-lockfile
 ```
 
 ### Environment Variables
@@ -94,10 +94,14 @@ NEXT_PUBLIC_SUPABASE_URL=your-project-url
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-anon-key
 ```
 
+To enable `/import` and `/category`, set `LIBREBOOKS_ADMIN_USER_IDS` to a comma-separated list of administrator UUIDs from Supabase Auth. Keep this variable on the server. Book imports stop at the last Gutendex page or the `TOTAL_GUTENBERG_PAGE` limit (default `2425`). The import page keeps the next page in the URL so you can resume after a failure or refresh.
+
+These operations use the signed-in administrator's Supabase session. Configure Supabase row-level security so only the intended administrators can insert into `book` and update `category`. Give `book.gutenberg_id` a unique constraint to prevent duplicate rows during concurrent imports.
+
 ### Run Development Server
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -137,10 +141,13 @@ Because we love the details:
 - **Backend:** Supabase (PostgreSQL)
 - **Styling:** Tailwind CSS v4 + shadcn/ui
 - **PWA:** Fully compliant (installable, offline support)
-- **State Management:** Zustand
+- **State management:** TanStack Query for browser reads and writes. Zustand holds local UI and guest state.
 - **Animations:** Framer Motion
 - **Type Safety:** 100% Strict TypeScript
-- **Caching:** Aggressive Next.js caching layers
+- **Validation:** Zod at form, API, storage and database boundaries.
+- **Catalog caching:** Shallow public browse pages use the Next.js data cache. Search results and account data stay out of the shared cache.
+
+See [the database review](docs/database-review.md) for rollout checks and queries to measure in staging.
 
 ---
 

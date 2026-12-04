@@ -1,9 +1,9 @@
-import type {User} from '@supabase/supabase-js';
+import type {CurrentUser} from '@/lib/auth/current-user';
 import {FavoriteCountBadge} from './favorite-count-badge';
 import {UserMenu} from './user-menu';
 
 type Props = {
-  user: User;
+  user: CurrentUser;
   favoriteCount: number;
   isMobile: boolean;
 };

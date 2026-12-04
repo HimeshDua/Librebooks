@@ -1,55 +1,30 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse, type NextRequest} from 'next/server';
-import {hasEnvVars} from '../utils';
+import {hasSupabaseConfig, supabaseConfig} from './config';
 
 export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api/auth') ||
-    pathname.startsWith('/auth') ||
-    pathname.startsWith('/manifest') ||
-    pathname.startsWith('/manifest.ts') ||
-    pathname.endsWith('.webmanifest') ||
-    pathname.endsWith('.png') ||
-    pathname.endsWith('.ico')
-  ) {
+  if (!hasSupabaseConfig || pathname.startsWith('/api/') || pathname.startsWith('/auth/')) {
     return NextResponse.next();
   }
 
-  if (!hasEnvVars) {
+  if (!request.cookies.getAll().some(cookie => cookie.name.startsWith('sb-'))) {
     return NextResponse.next();
   }
 
-  let response = NextResponse.next();
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({name, value, options}) => {
-            response.cookies.set(name, value, options);
-          });
-        },
+  let response = NextResponse.next({request});
+  const {url, key} = supabaseConfig();
+  const client = createServerClient(url, key, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(updates) {
+        for (const {name, value} of updates) request.cookies.set(name, value);
+        response = NextResponse.next({request});
+        response.headers.set('Cache-Control', 'private, no-store');
+        for (const {name, value, options} of updates) response.cookies.set(name, value, options);
       },
-    }
-  );
-
-  if (pathname === '/import') {
-    const {
-      data: {session},
-    } = await supabase.auth.getSession();
-
-    if (!session) {
-      return NextResponse.redirect(new URL('/auth/login', request.url));
-    }
-  }
-
+    },
+  });
+  await client.auth.getClaims();
   return response;
 }

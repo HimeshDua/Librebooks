@@ -1,17 +1,10 @@
-'use client';
-
-import {useSearchParams} from 'next/navigation';
 import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
-import {useEffect, useState} from 'react';
 
-export default function ErrorPage() {
-  const [error, setError] = useState('');
-  useEffect(() => {
-    const searchParams = useSearchParams();
-    const errorLocal = searchParams.get('error');
-    setError(errorLocal ?? '');
-  }, []);
-
+export default async function ErrorPage({searchParams}: {
+  searchParams: Promise<{error?: string | string[]}>;
+}) {
+  const {error: input} = await searchParams;
+  const error = typeof input === 'string' ? input : '';
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">

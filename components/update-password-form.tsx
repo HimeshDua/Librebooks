@@ -1,7 +1,9 @@
 'use client';
 
+import {useMutation} from '@tanstack/react-query';
+import {passwordSchema} from '@/lib/auth/schema';
 import {cn} from '@/lib/utils';
-import {supabase} from '@/lib/supabase/client';
+import {getBrowserClient} from '@/lib/supabase/client';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -11,25 +13,20 @@ import {useState} from 'react';
 
 export function UpdatePasswordForm({className, ...props}: React.ComponentPropsWithoutRef<'div'>) {
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const {error} = await supabase.auth.updateUser({password});
+  const mutation = useMutation({
+    gcTime: 0,
+    mutationFn: async () => {
+      const input = passwordSchema.safeParse(password);
+      if (!input.success) throw new Error('Enter your new password.');
+      const {error} = await getBrowserClient().auth.updateUser({password: input.data});
       if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push('/book/favorites');
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : 'An error occurred');
-    } finally {
-      setIsLoading(false);
-    }
+    },
+    onSuccess: () => router.push('/book/favorites'),
+  });
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    mutation.mutate();
   };
 
   return (
@@ -40,7 +37,7 @@ export function UpdatePasswordForm({className, ...props}: React.ComponentPropsWi
           <CardDescription>Please enter your new password below.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleForgotPassword}>
+          <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="password">New password</Label>
@@ -53,9 +50,9 @@ export function UpdatePasswordForm({className, ...props}: React.ComponentPropsWi
                   onChange={e => setPassword(e.target.value)}
                 />
               </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Saving...' : 'Save new password'}
+              {mutation.error && <p className="text-sm text-red-500">{mutation.error.message}</p>}
+              <Button type="submit" className="w-full" disabled={mutation.isPending}>
+                {mutation.isPending ? 'Saving...' : 'Save new password'}
               </Button>
             </div>
           </form>

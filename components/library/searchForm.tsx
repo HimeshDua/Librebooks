@@ -1,25 +1,20 @@
 'use client';
 
-import {useRouter, useSearchParams} from 'next/navigation';
 import {Input} from '../ui/input';
 import {Button} from '../ui/button';
-import {useState, useEffect} from 'react';
+import {useState} from 'react';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {Search, X} from '@hugeicons/core-free-icons';
 import {useSearchQuery} from '@/hooks/search-query';
+import {MAX_SEARCH_LENGTH} from '@/lib/library/catalog/params';
 
 export function SearchForm({initialQuery = ''}: {initialQuery?: string}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const search = useSearchQuery();
   const [value, setValue] = useState(initialQuery);
-
-  useEffect(() => {
-    setValue(initialQuery);
-  }, [initialQuery]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    useSearchQuery({router, searchParams, searchQuery: value});
+    search(value);
   };
 
   return (
@@ -32,12 +27,15 @@ export function SearchForm({initialQuery = ''}: {initialQuery?: string}) {
         <Input
           placeholder="Search books by title or author..."
           className="pl-10 pr-10 rounded-full"
+          aria-label="Search books by title or author"
+          maxLength={MAX_SEARCH_LENGTH}
           value={value}
           onChange={e => setValue(e.target.value)}
         />
         {value && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => setValue('')}
             className="absolute right-3 top-1/2 -translate-y-1/2"
           >

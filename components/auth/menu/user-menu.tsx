@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 import {Popover, PopoverTrigger, PopoverContent} from '@/components/ui/popover';
 import {Avatar, AvatarFallback, AvatarImage} from '@/components/ui/avatar';
 import {Separator} from '@/components/ui/separator';
@@ -8,15 +8,13 @@ import {LogoutButton} from '../logout-button';
 import Link from 'next/link';
 import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip';
 import {Button} from '../../ui/button';
-import {User} from '@supabase/supabase-js';
+import type {CurrentUser} from '@/lib/auth/current-user';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {CheckCircle, Mail, ChevronRight, AllBookmarkIcon} from '@hugeicons/core-free-icons';
 import {useRouter} from 'next/navigation';
-import {getUserFavorites} from '@/lib/library/books/favorites/actions/get-fav-book-Ids';
-import {useFavorite} from '@/store';
 
 type Props = {
-  user: User;
+  user: CurrentUser;
   favoriteCount: number;
   isMobile: boolean;
 };
@@ -24,14 +22,7 @@ type Props = {
 export function UserMenu({user, favoriteCount = 0, isMobile}: Props) {
   const router = useRouter();
   const [isNavigating, setIsNavigating] = useState(false);
-  const isVerified = user.user_metadata?.email_verified;
-  const setFavorites = useFavorite(f => f.setAll);
-  useEffect(() => {
-    if (!user.id) return;
-    getUserFavorites(user.id).then(data => {
-      setFavorites(data);
-    });
-  }, [user.id]);
+  const isVerified = user.emailVerified;
 
   const handleNavigateToFavorites = () => {
     setIsNavigating(true);

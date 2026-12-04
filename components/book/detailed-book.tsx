@@ -96,7 +96,10 @@ export default async function DetailedBookSection({userId, book}: DetailedBookSe
 
             <div className="mt-4 flex flex-col sm:flex-row flex-wrap items-center gap-3">
               <Suspense fallback={<UserBookActionsSkeleton />}>
-                <UserBookActions userId={userId} book={book} />
+                <UserBookActions
+                  userId={userId}
+                  book={{id: book.id, title: book.title, epub_url: book.epub_url, gutenberg_id: book.gutenberg_id}}
+                />
               </Suspense>
             </div>
 
@@ -104,8 +107,8 @@ export default async function DetailedBookSection({userId, book}: DetailedBookSe
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
                 <Meta label="Downloads" value={book.download_count?.toLocaleString()} />
                 <Meta label="Language" value={book.languages?.join(', ')} />
-                <Meta label="Source" value={book.source} />
-                <Meta label="Copyright" value={book.copyright ? 'Yes' : 'No'} />
+                <Meta label="Source" value={book.source ?? undefined} />
+                <Meta label="Copyright" value={book.copyright == null ? undefined : book.copyright ? 'Yes' : 'No'} />
               </div>
             </section>
           </div>

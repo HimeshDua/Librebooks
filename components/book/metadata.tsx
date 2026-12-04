@@ -1,4 +1,4 @@
-import {getBookFromSlug} from '@/lib/library/books/actions/getBookfromSlug';
+import {getBookBySlug} from '@/lib/library/books/get-book-by-slug';
 import {bookDescriptionMetaData} from '@/lib/library/books/utils';
 import type {Book} from '@/types/book';
 import type {Metadata} from 'next';
@@ -24,9 +24,8 @@ interface BookStructuredData {
   };
   workExample: {
     '@type': 'Book';
-    isbn?: string;
     bookFormat: string;
-    potentialAction: {
+    potentialAction?: {
       '@type': 'ReadAction';
       target: {
         '@type': 'EntryPoint';
@@ -69,13 +68,12 @@ export function StructuredData({book}: {book: Book}) {
     },
     workExample: {
       '@type': 'Book',
-      isbn: book.gutenberg_id?.toString(),
       bookFormat: 'https://schema.org/EBook',
-      potentialAction: {
+      potentialAction: book.gutenberg_id == null ? undefined : {
         '@type': 'ReadAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: `https://yourdomain.com/read/${book.gutenberg_id}`,
+          urlTemplate: `https://librebooks.vercel.app/read/${book.gutenberg_id}`,
         },
       },
     },
@@ -93,7 +91,7 @@ export function StructuredData({book}: {book: Book}) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{__html: JSON.stringify(structuredData)}}
+      dangerouslySetInnerHTML={{__html: JSON.stringify(structuredData).replace(/</g, '\\u003c')}}
     />
   );
 }
@@ -104,8 +102,8 @@ export async function generateMetadataComponent({
 }: generateMetadataProps): Promise<Metadata> {
   const {slug} = await params;
   if (!slug) return notFound();
-  const {data: book, error} = await getBookFromSlug(slug);
-  if (!book || error) {
+  const book = await getBookBySlug(slug);
+  if (!book) {
     return {
       title: 'Book Not Found | LibreBooks',
       description: 'The requested book could not be found.',

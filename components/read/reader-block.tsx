@@ -3,11 +3,12 @@
 import {useEffect, useState, useRef, useCallback} from 'react';
 import {ThemeToggleButton} from '../essentials/toggle-theme-button';
 import {useIsMobile} from '@/hooks/useIsMobile';
+import {downloadEpub, getReadingLocation, loadEpub, saveReadingLocation} from '@/lib/reader/reader-data';
+import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {useRouter} from 'next/navigation';
-import {ReactReader, type RenditionOptionsFix} from 'react-reader';
+import {ReactReader, type IEpubViewProps} from 'react-reader';
 import {useTheme} from 'next-themes';
 import {Button} from '../ui/button';
-import {get, set} from 'idb-keyval';
 import {cn} from '@/lib/utils';
 import {
   ArrowRight,
@@ -27,106 +28,70 @@ import {
 import {HugeiconsIcon} from '@hugeicons/react';
 import ReaderSkeleton from '../skeletons/reader';
 import {Popover, PopoverContent, PopoverTrigger} from '../ui/popover';
-import {Card} from '../ui/card';
 
-type RenditionLike = {
-  themes: {
-    select: (theme: string) => void;
-    fontSize: (size: string) => void;
-  };
-  next?: () => void;
-  prev?: () => void;
-  display?: (target?: string) => void;
-};
+type Rendition = Parameters<NonNullable<IEpubViewProps['getRendition']>>[0];
 
 type TocItem = {
   label: string;
   href: string;
 };
 
-type ReaderPageProps = {
-  slug: string;
+type Highlight = {
+  text: string;
+  cfiRange: string;
 };
 
-export default function ReaderComponent({slug}: ReaderPageProps) {
-  const [bookData, setBookData] = useState<ArrayBuffer | null>();
-  const [location, setLocation] = useState<string | number>(
-    typeof window !== 'undefined' ? localStorage.getItem(`book-${slug}-loc`) || 0 : 0
-  );
+export default function ReaderComponent({id}: {id: string}) {
+  const queryClient = useQueryClient();
+  const bookKey = ['reader', 'epub', id] as const;
+  const book = useQuery({
+    queryKey: bookKey,
+    queryFn: ({signal}) => loadEpub(id, signal),
+    networkMode: 'always',
+    staleTime: Infinity,
+    retry: false,
+  });
+  const [location, setLocation] = useState(() => getReadingLocation(id));
 
-  const [selections, setSelections] = useState<any[]>([]);
-  const [rendition, setRendition] = useState<any | undefined>(undefined);
-  const [color, setColor] = useState('oklch(0.59 0.22 1)');
+  const [selections, setSelections] = useState<Highlight[]>([]);
+  const [rendition, setRendition] = useState<Rendition>();
 
   const [renderKey, setRenderKey] = useState<number>(0);
   const [fontSize, setFontSize] = useState<number>(100);
-  const [loading, setLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [showToc, setShowToc] = useState(false);
   const [toc, setToc] = useState<TocItem[]>([]);
   const {theme} = useTheme();
-  const renditionRef = useRef<RenditionLike | null>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const router = useRouter();
+  const highlightColor = theme === 'dark' ? 'oklch(0.66 0.21 354)' : 'oklch(0.59 0.22 1)';
+
+  const retryDownload = () => {
+    void queryClient.fetchQuery({
+      queryKey: bookKey,
+      queryFn: ({signal}) => downloadEpub(id, signal, 'reload'),
+      staleTime: 0,
+      networkMode: 'always',
+      retry: false,
+    }).then(() => setRenderKey(key => key + 1)).catch(() => {
+      // The query exposes the error to the reader.
+    });
+  };
 
   useEffect(() => {
-    if (!slug) return;
+    if (!rendition) return;
 
-    (async () => {
-      try {
-        const cachedBook = await get(`book-${slug}`);
-        if (cachedBook) {
-          console.log('Loaded from IndexedDB');
-          setBookData(cachedBook);
-          setLoading(false);
-          return;
-        }
-
-        const res = await fetch(`/api/readbook/${slug}`);
-        if (!res.ok) throw new Error(`Failed to fetch book: ${res.status}`);
-        const buffer = await res.arrayBuffer();
-
-        await set(`book-${slug}`, buffer);
-        console.log('Saved to IndexedDB');
-
-        setBookData(buffer);
-      } catch (err) {
-        console.error('Error loading EPUB:', err);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [slug]);
-
-  useEffect(() => {
-    if (rendition) {
-      function setRenderSelection(cfiRange: string, contents: any) {
-        if (rendition) {
-          setSelections(list =>
-            list.concat({
-              text: rendition.getRange(cfiRange).toString(),
-              cfiRange,
-            })
-          );
-          rendition.annotations.add(
-            'highlight',
-            cfiRange,
-            {},
-            (e: MouseEvent) => console.log('click on selection', cfiRange, e),
-            'my-class',
-            {fill: color}
-          );
-          const selection = contents.window.getSelection();
-          selection?.removeAllRanges();
-        }
-      }
-      rendition.on('selected', setRenderSelection);
-      return () => {
-        rendition?.off('selected', setRenderSelection);
-      };
-    }
-  }, [setSelections, rendition]);
+    const selectText: NonNullable<IEpubViewProps['handleTextSelected']> = (cfiRange, contents) => {
+      setSelections(list => list.concat({text: rendition.getRange(cfiRange).toString(), cfiRange}));
+      rendition.annotations.add('highlight', cfiRange, {}, undefined, 'my-class', {fill: highlightColor});
+      contents.window.getSelection()?.removeAllRanges();
+    };
+    rendition.on('selected', selectText);
+    return () => {
+      rendition.off('selected', selectText);
+    };
+  }, [highlightColor, rendition]);
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(!!document.fullscreenElement);
@@ -161,33 +126,30 @@ export default function ReaderComponent({slug}: ReaderPageProps) {
   const handleLocationChange = useCallback(
     (epubcfi: string) => {
       setLocation(epubcfi);
-      localStorage.setItem(`book-${slug}-loc`, epubcfi);
+      saveReadingLocation(id, epubcfi);
     },
-    [slug]
+    [id]
   );
 
   useEffect(() => {
-    if (renditionRef.current) {
-      renditionRef.current.themes.select(theme || 'dark');
-
-      setColor(theme == 'dark' ? 'oklch(0.66 0.21 354)' : 'oklch(0.59 0.22 1)');
-
-      const container = document.querySelector('#reader-container') as HTMLElement;
+    if (rendition) {
+      rendition.themes.select(theme || 'dark');
+      const container = document.getElementById('reader-container');
       if (container) {
         container.style.backgroundColor = theme === 'light' ? '#FFFACC' : '#1C1D21';
       }
     }
-  }, [theme]);
+  }, [rendition, theme]);
 
   const adjustFontSize = (delta: number) => {
     const newSize = Math.min(160, Math.max(80, fontSize + delta));
     setFontSize(newSize);
-    renditionRef.current?.themes.fontSize(`${newSize}%`);
+    rendition?.themes.fontSize(`${newSize}%`);
   };
 
   const resetFontSize = () => {
     setFontSize(100);
-    renditionRef.current?.themes.fontSize('100%');
+    rendition?.themes.fontSize('100%');
   };
 
   const toggleFullScreen = () => {
@@ -199,11 +161,11 @@ export default function ReaderComponent({slug}: ReaderPageProps) {
   };
 
   const handlePrev = () => {
-    renditionRef.current?.prev?.();
+    void rendition?.prev();
   };
 
   const handleNext = () => {
-    renditionRef.current?.next?.();
+    void rendition?.next();
   };
 
   const handleBack = () => {
@@ -215,18 +177,18 @@ export default function ReaderComponent({slug}: ReaderPageProps) {
   };
 
   const handleTocClick = (href: string) => {
-    renditionRef.current?.display?.(href);
+    void rendition?.display(href);
     setShowToc(false);
     setLocation(href);
   };
 
   const isMobile = useIsMobile();
 
-  if (loading) {
+  if (!book.data && (book.isFetching || book.isPending)) {
     return <ReaderSkeleton />;
   }
 
-  if (!bookData) {
+  if (!book.data) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground">
         <div className="text-center space-y-4">
@@ -236,6 +198,9 @@ export default function ReaderComponent({slug}: ReaderPageProps) {
           <Button onClick={handleBack} className="mt-4">
             <HugeiconsIcon icon={Home} className="size-4 mr-2" />
             Go Back
+          </Button>
+          <Button onClick={retryDownload} variant="outline" className="ml-2">
+            Try again
           </Button>
         </div>
       </div>
@@ -575,34 +540,30 @@ export default function ReaderComponent({slug}: ReaderPageProps) {
         {/* React Reader */}
         <ReactReader
           swipeable={isMobile ? true : false}
-          url={bookData}
+          url={book.data}
           key={renderKey}
           location={location}
           locationChanged={handleLocationChange}
+          errorView={
+            <div className="absolute inset-0 grid place-content-center gap-4 text-center">
+              <p>{book.isError ? 'The download failed.' : 'The downloaded file could not be opened.'}</p>
+              <Button disabled={book.isFetching} onClick={retryDownload}>
+                {book.isFetching ? 'Downloading…' : 'Download again'}
+              </Button>
+            </div>
+          }
           epubOptions={{
             allowPopups: true,
-            allowScriptedContent: true,
           }}
           getRendition={renditionProp => {
             setRendition(renditionProp);
 
-            renditionProp.hooks.content.register((contents: any) => {
-              const document = contents.window.document;
-              console.log('document', document);
-              if (document) {
-                const css = `
-                        .epubjs-hl {
-                          border: 1px solid black;
-                        }
-                        `;
-                const style = document.createElement('style');
-                style.appendChild(document.createTextNode(css));
-                document.head.appendChild(style);
-              }
+            renditionProp.hooks.content.register((contents: ReturnType<Rendition['getContents']>) => {
+              const document = contents.document;
+              const style = document.createElement('style');
+              style.textContent = '.epubjs-hl { border: 1px solid black; }';
+              document.head.appendChild(style);
             });
-
-            // rendition.hooks.render((r)=?)
-            renditionRef.current = renditionProp;
 
             renditionProp.book.loaded.navigation.then(tocData => {
               if (tocData?.toc) {
@@ -661,9 +622,9 @@ export default function ReaderComponent({slug}: ReaderPageProps) {
             renditionProp.themes.select(theme || 'dark');
             renditionProp.themes.fontSize(`${fontSize}%`);
 
-            const reactReaderContainer = document.querySelector(
+            const reactReaderContainer = document.querySelector<HTMLElement>(
               '#reader-container > div'
-            ) as HTMLElement;
+            );
             if (reactReaderContainer) {
               reactReaderContainer.style.height = '100%';
               reactReaderContainer.style.display = 'flex';
