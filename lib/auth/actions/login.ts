@@ -1,5 +1,6 @@
 'use server';
 
+import {readCredentials} from '../schema';
 import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
 
@@ -8,8 +9,9 @@ type LoginState = {
 };
 
 export async function login(_prevState: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get('email'));
-  const password = String(formData.get('password'));
+  const result = readCredentials(formData);
+  if (!result.success) return {error: 'Enter a valid email and password.'};
+  const {email, password} = result.data;
 
   const supabase = await createClient();
   const {error} = await supabase.auth.signInWithPassword({email, password});

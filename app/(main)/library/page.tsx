@@ -1,16 +1,15 @@
 import {Separator} from '@/components/ui/separator';
-import type {LocalBook} from '@/types';
 import {ViewModeToggle} from '@/components/library/viewMode';
 import {BookDisplay} from '@/components/library/book-display';
 import SelectBookCategory from '@/components/book/bookCategory';
 import {SearchForm} from '@/components/library/searchForm';
 import {PaginationControls} from '@/components/library/pagination-control';
 import {BookDisplaySkeleton} from '@/components/skeletons/book-display';
-import {getBooksByCategory} from '@/lib/library/getBooksByCategory';
-import {fetchBooksDirectly} from '@/lib/library/fetchBooksDirectly';
-import {LIBRARY_CONFIG} from '@/lib/library/config';
-import {getPopularBooks} from '@/lib/library/getPopularBooks';
+import {getLibraryBooks} from '@/lib/library/catalog/get-library-books';
+import {LIBRARY_CONFIG} from '@/lib/library/catalog/config';
+import {ALL_CATEGORIES, libraryHref, parseLibraryParams} from '@/lib/library/catalog/params';
 import type {Metadata} from 'next';
+import {redirect} from 'next/navigation';
 import {Suspense} from 'react';
 import {LibHeader} from '@/components/library/header';
 
@@ -90,72 +89,33 @@ export const metadata: Metadata = {
 };
 
 type LibraryProps = {
-  searchParams: Promise<{
-    page?: string;
-    q?: string;
-    category?: string;
-    view?: string;
-  }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function Library({searchParams}: LibraryProps) {
-  const resolvedParams = await searchParams;
-  const page = Math.max(1, Number(resolvedParams.page) || 1);
-  const query = (resolvedParams.q || '').trim();
-  const category = resolvedParams.category || 'All';
+  const params = parseLibraryParams(await searchParams);
+  const {page, q: query, category} = params;
+  const result = await getLibraryBooks(params).catch(error => {
+    console.error('Failed to load the library catalog', error);
+    return null;
+  });
 
-  const {PAGE_SIZE, MAX_CACHED_PAGE, CACHED_CATEGORIES} = LIBRARY_CONFIG;
-
-  let books: LocalBook[] = [];
-  let count = 0;
-  let error: string | null = null;
-
-  try {
-    if (query) {
-      const result = await fetchBooksDirectly(page, PAGE_SIZE, 'All', query);
-      books = result.data;
-      count = result.count;
-      error = result.error || null;
-    } else if (page > MAX_CACHED_PAGE) {
-      const result = await fetchBooksDirectly(page, PAGE_SIZE, category);
-      books = result.data;
-      count = result.count;
-      error = result.error || null;
-    } else if (category === 'All') {
-      ///cached
-      const result = await getPopularBooks(page, PAGE_SIZE);
-      books = result.data;
-      count = result.count;
-      error = result.error || null;
-    } else if (CACHED_CATEGORIES.includes(category as (typeof CACHED_CATEGORIES)[number])) {
-      ///cached
-      const result = await getBooksByCategory(category, page, PAGE_SIZE);
-      books = result.data;
-      count = result.count;
-      error = result.error || null;
-    } else {
-      const result = await fetchBooksDirectly(page, PAGE_SIZE, category);
-      books = result.data;
-      count = result.count;
-      error = result.error || null;
-    }
-  } catch (err) {
-    console.error('Error fetching books:', err);
-    error = err instanceof Error ? err.message : 'Failed to load books';
-  }
-
-  if (error) {
+  if (!result) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="max-w-xl text-center">
           <h2 className="text-lg font-semibold mb-2">Failed to load books</h2>
-          <p className="text-sm text-destructive">{error}</p>
+          <p className="text-sm text-destructive">Try refreshing the page.</p>
         </div>
       </div>
     );
   }
 
-  const totalPages = Math.max(1, Math.ceil((count || 0) / PAGE_SIZE));
+  if (result.status === 'page-out-of-range') redirect(libraryHref({...params, page: 1}));
+
+  const {books, count} = result;
+  const totalPages = Math.max(1, Math.ceil(count / LIBRARY_CONFIG.PAGE_SIZE));
+  const browseHeading = category === ALL_CATEGORIES ? 'Popular Books' : category;
 
   return (
     <main className="min-h-screen w-full py-6 sm:py-4 px-4 mx-auto">
@@ -164,24 +124,26 @@ export default async function Library({searchParams}: LibraryProps) {
           <LibHeader />
         </Suspense>
         <section className="mb-8">
-          <SearchForm initialQuery={query} />
+          <SearchForm key={query} initialQuery={query} />
         </section>
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <h2 className="text-lg text-nowrap font-semibold">
-              {query ? `Search results for "${query}"` : 'Popular Books'}
+            <h2 className="min-w-0 break-words text-lg font-semibold">
+              {query ? `Search results for "${query}"` : browseHeading}
             </h2>
-            {count !== null && (
-              <span className="px-2 py-1 text-nowrap bg-muted rounded-full text-xs font-medium">
-                {count} books
-              </span>
-            )}
+            <span className="px-2 py-1 text-nowrap bg-muted rounded-full text-xs font-medium">
+              {count} books
+            </span>
           </div>
 
           <div className="flex items-center gap-3">
             <ViewModeToggle className="order-2 sm:order-1" />
-            <SelectBookCategory className="w-full sm:w-auto min-w-40" />
+            <SelectBookCategory
+              category={category}
+              query={query}
+              className="w-full sm:w-auto min-w-40"
+            />
           </div>
         </div>
 
@@ -191,7 +153,7 @@ export default async function Library({searchParams}: LibraryProps) {
           <BookDisplay books={books} query={query} />
         </Suspense>
 
-        {books && books.length > 0 && (
+        {books.length > 0 && (
           <div className="mt-8">
             <PaginationControls
               page={page}

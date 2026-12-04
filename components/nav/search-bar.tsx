@@ -6,17 +6,15 @@ import {Button} from '@/components/ui/button';
 import {cn} from '@/lib/utils';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {Search, X} from '@hugeicons/core-free-icons';
-import {useRouter, useSearchParams} from 'next/navigation';
 import {useSearchQuery} from '@/hooks/search-query';
+import {MAX_SEARCH_LENGTH} from '@/lib/library/catalog/params';
 
 function SearchBar() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
-
-  const searchParams = useSearchParams();
+  const search = useSearchQuery();
 
   const handleToggle = () => {
     setIsExpanded(!isExpanded);
@@ -36,7 +34,7 @@ function SearchBar() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    useSearchQuery({router, searchParams, searchQuery});
+    search(searchQuery);
   };
 
   // Handle click outside to collapse (optional)
@@ -44,7 +42,8 @@ function SearchBar() {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         containerRef.current &&
-        !containerRef.current.contains(event.target as Node) &&
+        event.target instanceof Node &&
+        !containerRef.current.contains(event.target) &&
         isExpanded &&
         !searchQuery.trim()
       ) {
@@ -87,6 +86,7 @@ function SearchBar() {
             ref={inputRef}
             type="text"
             placeholder="Search..."
+            maxLength={MAX_SEARCH_LENGTH}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className={cn(

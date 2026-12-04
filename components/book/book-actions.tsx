@@ -10,7 +10,7 @@ import {HugeiconsIcon} from '@hugeicons/react';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 
-export function UserBookActions({userId, book}: {userId: string | null; book: Book}) {
+export function UserBookActions({userId, book}: {userId: string | null; book: Pick<Book, 'id' | 'title' | 'epub_url' | 'gutenberg_id'>}) {
   const [isRedirecting, setIsRedirecting] = useState<string | null>(null);
   const router = useRouter();
 
@@ -24,30 +24,32 @@ export function UserBookActions({userId, book}: {userId: string | null; book: Bo
     <div className="mt-4 flex flex-wrap gap-3 max-w-238 w-full">
       {book.epub_url && (
         <>
-          <Button
-            className={cn(
-              'flex-1 md:w-auto py-4 transition-all duration-200',
-              isRedirecting === 'read' && 'opacity-70 cursor-not-allowed'
-            )}
-            disabled={isRedirecting === 'read'}
-            onClick={() => handleNavigation('read', `/read/${book.gutenberg_id}`)}
-            nativeButton={false}
-            render={
-              <div className="flex items-center justify-center gap-2">
-                {isRedirecting === 'read' ? (
-                  <>
-                    <div className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    <span>Opening...</span>
-                  </>
-                ) : (
-                  <>
-                    <HugeiconsIcon icon={BookOpen} className="size-4" />
-                    <span>Read Online</span>
-                  </>
-                )}
-              </div>
-            }
-          />
+          {book.gutenberg_id != null && (
+            <Button
+              className={cn(
+                'flex-1 md:w-auto py-4 transition-all duration-200',
+                isRedirecting === 'read' && 'opacity-70 cursor-not-allowed'
+              )}
+              disabled={isRedirecting === 'read'}
+              onClick={() => handleNavigation('read', `/read/${book.gutenberg_id}`)}
+              nativeButton={false}
+              render={
+                <div className="flex items-center justify-center gap-2">
+                  {isRedirecting === 'read' ? (
+                    <>
+                      <div className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      <span>Opening...</span>
+                    </>
+                  ) : (
+                    <>
+                      <HugeiconsIcon icon={BookOpen} className="size-4" />
+                      <span>Read Online</span>
+                    </>
+                  )}
+                </div>
+              }
+            />
+          )}
 
           {userId ? (
             <Button
@@ -104,7 +106,7 @@ export function UserBookActions({userId, book}: {userId: string | null; book: Bo
 
       <ToggleFavoriteBook
         userId={userId}
-        bookId={book.id!}
+        bookId={book.id}
         bookTitle={book.title}
         disabled={isRedirecting !== null}
         className={cn(isRedirecting && 'opacity-50 cursor-not-allowed')}

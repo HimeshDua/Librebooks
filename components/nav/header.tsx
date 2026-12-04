@@ -1,10 +1,9 @@
-'use server';
 import {Suspense} from 'react';
 import Link from 'next/link';
-import {hasEnvVars} from '@/lib/utils';
+import {hasSupabaseConfig} from '@/lib/supabase/config';
 import {EnvVarWarning} from '../auth/env-var-warning';
 import {ThemeToggleButton} from '../essentials/toggle-theme-button';
-import {getUserByInfo} from '@/lib/getUserByInfo';
+import {getCurrentUser} from '@/lib/auth/current-user';
 import HeaderDrawer from './header-drawer';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {Library} from '@hugeicons/core-free-icons';
@@ -12,9 +11,9 @@ import SearchBar from './search-bar';
 import {UserBar} from '../auth/menu/user-bar';
 
 export default async function Header() {
-  const {user} = await getUserByInfo();
+  if (!hasSupabaseConfig) return <EnvVarWarning />;
+  const user = await getCurrentUser();
   const isUser = !!user;
-  if (!hasEnvVars) return <EnvVarWarning />;
 
   return (
     <nav

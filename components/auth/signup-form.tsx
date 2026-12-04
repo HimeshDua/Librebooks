@@ -4,7 +4,8 @@ import {useFormStatus} from 'react-dom';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
-import {signup, signupWithGoogle} from '@/lib/auth/actions/signup';
+import {loginWithGoogle} from '@/lib/auth/actions/login';
+import {signup} from '@/lib/auth/actions/signup';
 import Link from 'next/link';
 import {Loader} from '@hugeicons/core-free-icons';
 import {HugeiconsIcon} from '@hugeicons/react';
@@ -61,9 +62,9 @@ function SignUpForm() {
             </div>
           </div>
 
-          <Button onClick={signupWithGoogle} variant="outline" className="w-full">
-            Continue with Google
-          </Button>
+          <form action={loginWithGoogle}>
+            <Button type="submit" variant="outline" className="w-full">Continue with Google</Button>
+          </form>
         </CardContent>
       </Card>
     </main>

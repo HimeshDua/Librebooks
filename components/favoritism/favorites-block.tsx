@@ -1,17 +1,32 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent} from '../ui/card';
-import type {Book} from '@/types/book';
+import {useFavoriteBooks} from '@/lib/library/books/favorites/queries';
+import {useFavoritesUserId} from '@/components/auth/favorites-auth-provider';
 import {blurDataUrl} from '@/data';
 import FavoritesBlockSkeleton from '../skeletons/favorites-block';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {Heart, LibraryBig} from '@hugeicons/core-free-icons';
 
-export default function FavoritesBlock({books, isLoading}: {isLoading: boolean; books: Book[]}) {
-  if (isLoading) return <FavoritesBlockSkeleton />;
+export default function FavoritesBlock({userId: serverUserId}: {userId: string | null}) {
+  const userId = useFavoritesUserId(serverUserId);
+  const favorites = useFavoriteBooks(userId);
+  if (favorites.isPending && favorites.isEnabled) return <FavoritesBlockSkeleton />;
 
-  if (books.length === 0) {
+  if (favorites.isError && !favorites.data) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] w-full text-center px-6">
+        <p role="alert" className="text-muted-foreground mb-4">Could not load your favorites.</p>
+        <Button onClick={() => favorites.refetch()}>Try again</Button>
+      </div>
+    );
+  }
+
+  const books = favorites.data;
+  if (!books?.length) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] w-full text-center px-6">
         <HugeiconsIcon icon={Heart} className="size-12 text-red-500 mb-3" />

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {Button} from '../ui/button';
 import {cn} from '@/lib/utils';
+import {ALL_CATEGORIES, libraryHref} from '@/lib/library/catalog/params';
 
 type PaginationControlsProps = {
   category: string;
@@ -13,13 +14,8 @@ export function PaginationControls({category, query, page, totalPages}: Paginati
   const prevDisabled = page <= 1;
   const nextDisabled = page >= totalPages;
 
-  const makeUrl = (newPage: number) => {
-    const params = new URLSearchParams();
-    if (query) params.set('q', query);
-    if (category) params.set('category', category);
-    params.set('page', newPage.toString());
-    return `/library?${params.toString()}`;
-  };
+  const makeUrl = (newPage: number) =>
+    libraryHref({page: newPage, q: query, category: category || ALL_CATEGORIES});
 
   return (
     <>

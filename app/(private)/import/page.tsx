@@ -1,33 +1,19 @@
-'use client';
-import {Button} from '@/components/ui/button';
-import {useState} from 'react';
+import {getAdminAccess} from '@/lib/auth/admin';
+import {importRequestSchema} from '@/lib/library/catalog/import-schemas';
+import {notFound, redirect} from 'next/navigation';
+import ImportBooksForm from './import-books-form';
 
-function ImportBooks() {
-  const [loading, setLoading] = useState(false);
-  async function importBooks() {
-    setLoading(true);
-    try {
-      await fetch('api/import', {method: 'POST'});
-    } catch (error) {
-      console.error('Error import book (frontend)', error);
-    } finally {
-      setLoading(false);
-    }
-  }
+export default async function ImportBooksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{page?: string | string[]}>;
+}) {
+  const access = await getAdminAccess();
+  if (access.status === 'unauthenticated') redirect('/auth/login');
+  if (access.status === 'forbidden') notFound();
 
-  return (
-    <div className="min-h-[69vh] gap-y-2 flex flex-col text-lg text-center justify-center">
-      <h1 className="text-xl font-semibold">Import Books</h1>
-      <Button
-        disabled={loading}
-        variant="destructive"
-        className="text-center w-full max-w-md mx-auto text-md"
-        onClick={() => importBooks()}
-      >
-        Import
-      </Button>
-    </div>
-  );
+  const {page} = await searchParams;
+  const requested = importRequestSchema.safeParse({page: typeof page === 'string' ? Number(page) : 1});
+
+  return <ImportBooksForm startPage={requested.data?.page ?? 1} />;
 }
-
-export default ImportBooks;

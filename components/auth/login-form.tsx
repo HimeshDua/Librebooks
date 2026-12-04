@@ -1,6 +1,7 @@
 'use client';
 
-import {useFormState, useFormStatus} from 'react-dom';
+import {useActionState} from 'react';
+import {useFormStatus} from 'react-dom';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
@@ -21,7 +22,7 @@ function SubmitButton() {
 }
 
 export default function LoginForm() {
-  const [state, action] = useFormState(login, {});
+  const [state, action] = useActionState(login, {});
 
   return (
     <main className="flex min-h-[90svh] items-center justify-center p-6">
@@ -54,9 +55,9 @@ export default function LoginForm() {
             </div>
           </div>
 
-          <Button onClick={loginWithGoogle} variant="outline" className="w-full">
-            Continue with Google
-          </Button>
+          <form action={loginWithGoogle}>
+            <Button type="submit" variant="outline" className="w-full">Continue with Google</Button>
+          </form>
         </CardContent>
       </Card>
     </main>

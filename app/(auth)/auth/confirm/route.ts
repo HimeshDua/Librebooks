@@ -1,27 +1,20 @@
 import {createClient} from '@/lib/supabase/server';
-import {type EmailOtpType} from '@supabase/supabase-js';
+import {redirectPath} from '@/lib/auth/redirect-path';
 import {redirect} from 'next/navigation';
 import {type NextRequest} from 'next/server';
+import {z} from 'zod';
+
+const confirmation = z.object({
+  token_hash: z.string().min(1),
+  type: z.enum(['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email']),
+});
 
 export async function GET(request: NextRequest) {
-  const {searchParams} = new URL(request.url);
-  const token_hash = searchParams.get('token_hash');
-  const type = searchParams.get('type') as EmailOtpType | null;
-  const next = searchParams.get('next') ?? '/';
-
-  if (token_hash && type) {
-    const supabase = await createClient();
-
-    const {error} = await supabase.auth.verifyOtp({
-      type,
-      token_hash,
-    });
-    if (!error) {
-      redirect(next);
-    } else {
-      redirect(`/auth/error?error=${error?.message}`);
-    }
-  }
-
-  redirect(`/auth/error?error=No token hash or type`);
+  const params = request.nextUrl.searchParams;
+  const input = confirmation.safeParse(Object.fromEntries(params));
+  if (!input.success) redirect('/auth/error?error=Invalid%20confirmation%20link');
+  const supabase = await createClient();
+  const {error} = await supabase.auth.verifyOtp(input.data);
+  if (error) redirect(`/auth/error?${new URLSearchParams({error: error.message})}`);
+  redirect(redirectPath(params.get('next')));
 }

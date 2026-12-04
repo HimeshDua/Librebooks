@@ -1,6 +1,7 @@
 'use server';
 
 import {createClient} from '@/lib/supabase/server';
+import {readCredentials} from '../schema';
 import {redirect} from 'next/navigation';
 
 type SignupState = {
@@ -8,8 +9,9 @@ type SignupState = {
 };
 
 export async function signup(_prevState: SignupState, formData: FormData): Promise<SignupState> {
-  const email = String(formData.get('email'));
-  const password = String(formData.get('password'));
+  const result = readCredentials(formData);
+  if (!result.success) return {error: 'Enter a valid email and password.'};
+  const {email, password} = result.data;
 
   const supabase = await createClient();
 
@@ -28,22 +30,4 @@ export async function signup(_prevState: SignupState, formData: FormData): Promi
   }
 
   redirect('/library');
-}
-
-export async function signupWithGoogle() {
-  const supabase = await createClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://librebooks.vercel.app';
-
-  const {data, error} = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {redirectTo: `${siteUrl}/api/auth/callback`},
-  });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  if (data.url) {
-    redirect(data.url);
-  }
 }

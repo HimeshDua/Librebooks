@@ -1,23 +1,15 @@
-import type {AppRouterInstance} from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import {type ReadonlyURLSearchParams} from 'next/navigation';
+'use client';
 
-export const useSearchQuery = ({
-  router,
-  searchParams,
-  searchQuery,
-}: {
-  searchParams: ReadonlyURLSearchParams;
-  router: AppRouterInstance;
-  searchQuery: string;
-}) => {
-  const params = new URLSearchParams(searchParams.toString());
+import {libraryHref, parseLibraryParams} from '@/lib/library/catalog/params';
+import {useRouter, useSearchParams} from 'next/navigation';
 
-  if (searchQuery.trim()) {
-    params.set('q', searchQuery.trim());
-    params.set('page', '1');
-  } else {
-    params.delete('q');
-  }
+export function useSearchQuery() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const categories = searchParams.getAll('category');
 
-  router.push(`/library?${params.toString()}`);
-};
+  return (query: string) => {
+    const category = categories.length === 1 ? categories[0] : undefined;
+    router.push(libraryHref(parseLibraryParams({q: query, category})));
+  };
+}

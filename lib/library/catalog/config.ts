@@ -1,3 +1,5 @@
+export const CATALOG_CACHE_TAG = 'book-catalog';
+
 export const LIBRARY_CONFIG = {
   PAGE_SIZE: 12,
   MAX_CACHED_PAGE: 5,
@@ -38,5 +40,4 @@ export const LIBRARY_CONFIG = {
   ],
 
   CACHE_REVALIDATE: 3600,
-  CACHE_REVALIDATE_SHORT: 600,
 } as const;
