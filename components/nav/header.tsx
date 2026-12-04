@@ -24,7 +24,7 @@ export default async function Header() {
         <div className="flex items-center gap-6">
           <Link prefetch href="/" className="hidden sm:flex items-center gap-2 group">
             <HugeiconsIcon icon={Library} className="size-5" />
-            <span className="font-bold text-lg tracking-tight hidden sm:block">LibreBooks</span>
+            <span className="font-bold text-lg tracking-tight hidden sm:block">ReadHanded</span>
           </Link>
 
           <div className="sm:hidden">

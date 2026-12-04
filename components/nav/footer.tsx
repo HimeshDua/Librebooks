@@ -14,7 +14,7 @@ async function Footer() {
           >
             Project Gutenberg
           </a>{' '}
-          · LibreBooks
+          · ReadHanded
         </p>
         {/* Project credit */}
         <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">

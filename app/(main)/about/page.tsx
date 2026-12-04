@@ -11,13 +11,11 @@ export default async function page() {
     <main className="flex flex-col items-center justify-center px-6 py-20 mx-auto">
       <div className="max-w-4xl w-full text-center space-y-8">
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-          About <span className="text-primary">Libre Books</span>
+          About <span className="text-primary">ReadHanded</span>
         </h1>
 
         <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-          A clean, modern space for readers who value simplicity and depth. BookVerse is built to
-          help you <strong>discover</strong>, <strong>read</strong>, and
-          <strong> cherish</strong> the books that matter — without distractions.
+          ReadHanded helps you discover and read public-domain books without distractions.
         </p>
 
         <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-md">
@@ -34,8 +32,7 @@ export default async function page() {
         </div>
 
         <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-          Designed with confidence, crafted for clarity — BookVerse isn’t just a library, it’s your
-          digital reading companion.
+          Save your favorites and pick up where you left off on the same device.
         </p>
 
         <Button

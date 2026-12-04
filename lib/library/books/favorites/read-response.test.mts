@@ -6,7 +6,7 @@ const userId = '11111111-1111-4111-8111-111111111111';
 const otherUserId = '22222222-2222-4222-8222-222222222222';
 
 function request(view: string, expectedUserId: string, signal?: AbortSignal) {
-  return new Request(`https://librebooks.example/api/favorites?view=${view}`, {
+  return new Request(`https://readhanded.example/api/favorites?view=${view}`, {
     headers: {'X-Expected-User-Id': expectedUserId},
     signal,
   });

@@ -84,7 +84,7 @@ export function StructuredData({book}: {book: Book}) {
       availability: 'https://schema.org/InStock',
       seller: {
         '@type': 'Organization',
-        name: 'LibreBooks',
+        name: 'ReadHanded',
       },
     },
   };
@@ -105,12 +105,12 @@ export async function generateMetadataComponent({
   const book = await getBookBySlug(slug);
   if (!book) {
     return {
-      title: 'Book Not Found | LibreBooks',
+      title: 'Book Not Found | ReadHanded',
       description: 'The requested book could not be found.',
     };
   }
 
-  const metaTitle = `${book.title} by ${book.author || 'Unknown Author'} | LibreBooks`;
+  const metaTitle = `${book.title} by ${book.author || 'Unknown Author'} | ReadHanded`;
   const metaDescription = bookDescriptionMetaData({
     title: book.title,
     author: book.author,
@@ -131,7 +131,7 @@ export async function generateMetadataComponent({
       url: canonicalUrl,
       title: metaTitle,
       description: metaDescription,
-      siteName: 'LibreBooks',
+      siteName: 'ReadHanded',
       images: [
         {
           url: metaImage,

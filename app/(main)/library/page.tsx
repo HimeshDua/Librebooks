@@ -14,7 +14,7 @@ import {Suspense} from 'react';
 import {LibHeader} from '@/components/library/header';
 
 export const metadata: Metadata = {
-  title: 'Free Public Domain Books | LibreBooks Library',
+  title: 'Free Public Domain Books | ReadHanded Library',
   description:
     'Explore 12000+ free public domain books. Read, download, and discover classic literature, fiction, non-fiction, and academic works. No registration required.',
   keywords: [
@@ -33,16 +33,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: `https://${process.env.VERCEL_URL || 'librebooks.vercel.app'}/library`,
-    title: 'LibreBooks - Free Public Domain Library',
+    title: 'ReadHanded - Free Public Domain Library',
     description:
       'Discover 12000+ free public domain books. Read online or download instantly. No costs, no registration.',
-    siteName: 'LibreBooks',
+    siteName: 'ReadHanded',
     images: [
       {
         url: '/og-library.jpg',
         width: 1200,
         height: 630,
-        alt: 'LibreBooks - Free Public Domain Books Library',
+        alt: 'ReadHanded - Free Public Domain Books Library',
       },
     ],
     locale: 'en_US',
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: 'summary_large_image',
-    title: 'LibreBooks - Free Public Domain Library',
+    title: 'ReadHanded - Free Public Domain Library',
     description: 'Explore 12000+ free public domain books. Read instantly in your browser.',
     creator: '@HimeshDua',
     images: ['/og-library.jpg'],
