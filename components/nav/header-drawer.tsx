@@ -31,7 +31,7 @@ function HeaderDrawer() {
       <DrawerContent aria-describedby={undefined} className="w-full overflow-y-auto p-4">
         <DrawerHeader className="flex-row items-center justify-between">
           <DrawerTitle className="flex items-center gap-2 font-semibold text-lg">
-            <BrandLogo /> ReadHanded menu
+            <BrandLogo /> Readhanded menu
           </DrawerTitle>
           <DrawerClose asChild>
             <Button variant="ghost" size="icon" aria-label="Close menu">

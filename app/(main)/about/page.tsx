@@ -10,7 +10,7 @@ export const metadata = publicPageMetadata({
   path: '/about',
   title: 'About',
   description:
-    'Learn how ReadHanded helps you discover public-domain books, save favorites, and pick up where you left off on the same device.',
+    'Learn how Readhanded helps you discover public-domain books, save favorites, and pick up where you left off on the same device.',
 });
 
 export default async function page() {
@@ -18,11 +18,11 @@ export default async function page() {
     <div className="flex flex-col items-center justify-center px-6 py-20 mx-auto">
       <div className="max-w-4xl w-full text-center space-y-8">
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-          About <span className="text-primary">ReadHanded</span>
+          About <span className="text-primary">Readhanded</span>
         </h1>
 
         <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-          ReadHanded helps you discover and read public-domain books without distractions.
+          Readhanded helps you discover and read public-domain books without distractions.
         </p>
 
         <div className="relative w-full aspect-[1200/630] rounded-2xl overflow-hidden shadow-md">
@@ -33,7 +33,7 @@ export default async function page() {
             blurDataURL={blurDataUrl}
             sizes="(min-width: 944px) 896px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 80px)"
             src="/social-card.png"
-            alt="ReadHanded — Open a classic. Keep your place."
+            alt="Readhanded — Open a classic. Keep your place."
             className="object-cover aspect-video scale-[1.006] "
           />
         </div>

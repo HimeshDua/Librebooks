@@ -20,9 +20,9 @@ export default async function Header() {
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
         <div className="flex items-center gap-1 sm:gap-6">
-          <Link prefetch href="/" aria-label="ReadHanded home" className="flex items-center gap-2">
+          <Link prefetch href="/" aria-label="Readhanded home" className="flex items-center gap-2">
             <BrandLogo />
-            <span className="font-bold text-lg tracking-tight hidden sm:block">ReadHanded</span>
+            <span className="font-bold text-lg tracking-tight hidden sm:block">Readhanded</span>
           </Link>
 
           <div className="sm:hidden">

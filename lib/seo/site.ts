@@ -1,4 +1,4 @@
-export const siteName = 'ReadHanded';
+export const siteName = 'Readhanded';
 export const siteDescription =
   'Discover free public-domain books and read classic literature online without an account.';
 

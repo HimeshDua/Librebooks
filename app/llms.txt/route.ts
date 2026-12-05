@@ -11,9 +11,9 @@ Search the library by title or author. Book pages provide the title, author, ava
 
 ## Public pages
 
-- [ReadHanded](${siteUrl('/')}): Start with featured books and genres.
+- [Readhanded](${siteUrl('/')}): Start with featured books and genres.
 - [Library](${siteUrl('/library')}): Browse or search the catalog.
-- [About](${siteUrl('/about')}): Learn about ReadHanded.
+- [About](${siteUrl('/about')}): Learn about Readhanded.
 - [Sitemap](${siteUrl('/sitemap.xml')}): Find canonical URLs for individual book pages.
 `;
 

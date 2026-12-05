@@ -15,7 +15,7 @@ async function Footer() {
           >
             Project Gutenberg
           </a>{' '}
-          · <Link href="/" className="inline-flex items-center gap-2 align-middle"><BrandLogo /> ReadHanded</Link>
+          · <Link href="/" className="inline-flex items-center gap-2 align-middle"><BrandLogo /> Readhanded</Link>
         </p>
         {/* Project credit */}
         <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">

@@ -1,4 +1,4 @@
-# Checking the ReadHanded database
+# Checking the Readhanded database
 
 The repository contains Supabase callers but no deployed schema snapshot. Use the database catalog to check what already exists before adding indexes or changing policies. The JavaScript client uses a public key, so the database must enforce access even for requests sent outside the app.
 

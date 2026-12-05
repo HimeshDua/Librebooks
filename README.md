@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="public/icon-512x512.png" alt="ReadHanded logo" width="120" height="120" />
-  <h1>ReadHanded</h1>
+  <img src="public/icon-512x512.png" alt="Readhanded logo" width="120" height="120" />
+  <h1>Readhanded</h1>
   <p><strong>A free, open-source PWA for reading 12,000+ public-domain classics with a clean, distraction-free interface.</strong></p>
   <p>
     <a href="https://librebooks.vercel.app/">Live Demo</a> •
@@ -35,7 +35,7 @@
 
 ## 🧠 Philosophy
 
-ReadHanded is a personal project that makes public-domain books easy to read in your browser.
+Readhanded is a personal project that makes public-domain books easy to read in your browser.
 
 We believe reading should be:
 
