@@ -8,89 +8,36 @@ import {BookDisplaySkeleton} from '@/components/skeletons/book-display';
 import {getLibraryBooks} from '@/lib/library/catalog/get-library-books';
 import {LIBRARY_CONFIG} from '@/lib/library/catalog/config';
 import {ALL_CATEGORIES, libraryHref, parseLibraryParams} from '@/lib/library/catalog/params';
+import {publicPageMetadata} from '@/lib/seo/metadata';
 import type {Metadata} from 'next';
 import {redirect} from 'next/navigation';
 import {Suspense} from 'react';
 import {LibHeader} from '@/components/library/header';
 
-export const metadata: Metadata = {
-  title: 'Free Public Domain Books | ReadHanded Library',
-  description:
-    'Explore 12000+ free public domain books. Read, download, and discover classic literature, fiction, non-fiction, and academic works. No registration required.',
-  keywords: [
-    'free books',
-    'public domain books',
-    'classic literature',
-    'free ebooks',
-    'online library',
-    'project gutenberg books',
-    'free reading',
-    'digital library',
-    'ebook collection',
-    'literary classics',
-  ],
-
-  openGraph: {
-    type: 'website',
-    url: `https://${process.env.VERCEL_URL || 'librebooks.vercel.app'}/library`,
-    title: 'ReadHanded - Free Public Domain Library',
-    description:
-      'Discover 12000+ free public domain books. Read online or download instantly. No costs, no registration.',
-    siteName: 'ReadHanded',
-    images: [
-      {
-        url: '/og-library.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'ReadHanded - Free Public Domain Books Library',
-      },
-    ],
-    locale: 'en_US',
-  },
-
-  twitter: {
-    card: 'summary_large_image',
-    title: 'ReadHanded - Free Public Domain Library',
-    description: 'Explore 12000+ free public domain books. Read instantly in your browser.',
-    creator: '@HimeshDua',
-    images: ['/og-library.jpg'],
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
-
-  alternates: {
-    canonical: `https://${process.env.VERCEL_URL || 'librebooks.vercel.app'}/library`,
-    languages: {
-      'en-US': `https://${process.env.VERCEL_URL || 'librebooks.vercel.app'}/library`,
-    },
-  },
-
-  verification: {google: 'ZqN_pVPqcbynnIC9mI9y7Zk3IDzxfkwuP9hapELyTuU'},
-
-  appLinks: {
-    web: {
-      url: 'https://librebooks.vercel.app/library',
-      should_fallback: true,
-    },
-  },
-
-  category: 'education',
-  classification: 'Digital Library',
-};
-
 type LibraryProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+const libraryDescription =
+  'Browse free public-domain books, from classic fiction and poetry to history and philosophy. Find a book and start reading in your browser.';
+
+export async function generateMetadata({searchParams}: LibraryProps): Promise<Metadata> {
+  const params = parseLibraryParams(await searchParams);
+  if (params.q || params.category !== ALL_CATEGORIES) {
+    return {
+      title: params.q ? 'Search the Library' : `${params.category} Books`,
+      description: libraryDescription,
+      robots: {index: false, follow: true},
+    };
+  }
+
+  const title = 'Browse Free Public-Domain Books';
+  return publicPageMetadata({
+    path: libraryHref(params),
+    title: params.page > 1 ? `${title} – Page ${params.page}` : title,
+    description: libraryDescription,
+  });
+}
 
 export default async function Library({searchParams}: LibraryProps) {
   const params = parseLibraryParams(await searchParams);
@@ -118,7 +65,7 @@ export default async function Library({searchParams}: LibraryProps) {
   const browseHeading = category === ALL_CATEGORIES ? 'Popular Books' : category;
 
   return (
-    <main className="min-h-screen w-full py-6 sm:py-4 px-4 mx-auto">
+    <div className="min-h-screen w-full py-6 sm:py-4 px-4 mx-auto">
       <div className="max-w-7xl mx-auto p-0">
         <Suspense>
           <LibHeader />
@@ -164,6 +111,6 @@ export default async function Library({searchParams}: LibraryProps) {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

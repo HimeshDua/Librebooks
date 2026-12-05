@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useState, useRef, useEffect} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
 import {cn} from '@/lib/utils';
@@ -9,124 +9,116 @@ import {Search, X} from '@hugeicons/core-free-icons';
 import {useSearchQuery} from '@/hooks/search-query';
 import {MAX_SEARCH_LENGTH} from '@/lib/library/catalog/params';
 
-function SearchBar() {
+export default function SearchBar() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const formId = useId();
+  const inputId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const search = useSearchQuery();
 
-  const handleToggle = () => {
-    setIsExpanded(!isExpanded);
-    if (!isExpanded) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    } else {
-      setSearchQuery('');
-    }
-  };
-
-  const handleClear = () => {
-    setSearchQuery('');
-    inputRef.current?.focus();
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    search(searchQuery);
-  };
-
-  // Handle click outside to collapse (optional)
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        event.target instanceof Node &&
-        !containerRef.current.contains(event.target) &&
-        isExpanded &&
-        !searchQuery.trim()
-      ) {
+    if (isExpanded) inputRef.current?.focus();
+  }, [isExpanded]);
+
+  useEffect(() => {
+    if (!isExpanded || searchQuery.trim()) return;
+
+    const handleClickOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
         setIsExpanded(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => document.removeEventListener('pointerdown', handleClickOutside);
   }, [isExpanded, searchQuery]);
 
-  return (
-    <div ref={containerRef} className="relative">
-      <form onSubmit={handleSubmit} className="flex items-center">
-        <div
-          className={cn(
-            'relative flex items-center transition-all duration-300 ease-in-out',
-            isExpanded ? 'w-auto md:w-64' : 'w-10'
-          )}
-        >
-          {/* Search Icon Button (always visible) */}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={cn(
-              'absolute left-0 h-9 w-9 transition-all duration-300',
-              isExpanded && 'z-10'
-            )}
-            onClick={handleToggle}
-          >
-            <HugeiconsIcon icon={Search} className="size-4" />
-            <span className="sr-only">Toggle search</span>
-          </Button>
+  const closeSearch = () => {
+    setIsExpanded(false);
+    toggleRef.current?.focus();
+  };
 
-          {/* Input Field */}
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!searchQuery.trim()) return;
+    search(searchQuery);
+    closeSearch();
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="flex items-center"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && isExpanded) {
+          event.preventDefault();
+          closeSearch();
+        }
+      }}
+    >
+      <Button
+        ref={toggleRef}
+        type="button"
+        variant="ghost"
+        size="icon-lg"
+        aria-label={isExpanded ? 'Close book search' : 'Open book search'}
+        aria-expanded={isExpanded}
+        aria-controls={formId}
+        onClick={() => {
+          if (isExpanded) closeSearch();
+          else setIsExpanded(true);
+        }}
+      >
+        <HugeiconsIcon icon={isExpanded ? X : Search} className="size-4" aria-hidden="true" />
+      </Button>
+
+      <form
+        id={formId}
+        role="search"
+        aria-label="Site search"
+        onSubmit={handleSubmit}
+        className={cn(
+          'absolute inset-x-0 top-full items-center gap-2 border-b border-border bg-background px-4 py-2',
+          'lg:static lg:ms-2 lg:border-0 lg:bg-transparent lg:p-0',
+          isExpanded ? 'flex' : 'hidden'
+        )}
+      >
+        <div className="relative min-w-0 flex-1">
+          <label htmlFor={inputId} className="sr-only">Search books by title or author</label>
           <Input
+            id={inputId}
             ref={inputRef}
-            type="text"
-            placeholder="Search..."
+            name="q"
+            placeholder="Search books…"
             maxLength={MAX_SEARCH_LENGTH}
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className={cn(
-              'h-9 pl-10 pr-10 transition-all duration-300',
-              isExpanded ? 'opacity-100 w-full' : 'opacity-0 w-0 pointer-events-none'
-            )}
-            aria-expanded={isExpanded}
-            aria-label="Search input"
+            onChange={event => setSearchQuery(event.target.value)}
+            className="h-9 pr-10 lg:w-44 xl:w-56"
           />
-
-          {/* Clear Button (only shown when expanded and has text) */}
-          {isExpanded && searchQuery && (
+          {searchQuery && (
             <Button
               type="button"
               variant="ghost"
-              size="icon"
-              className="absolute right-0 h-9 w-9"
-              onClick={handleClear}
+              size="icon-lg"
+              className="absolute right-0 top-0"
+              aria-label="Clear search"
+              onClick={() => {
+                setSearchQuery('');
+                inputRef.current?.focus();
+              }}
             >
-              <HugeiconsIcon icon={X} className="size-4" />
-              <span className="sr-only">Clear search</span>
+              <HugeiconsIcon icon={X} className="size-4" aria-hidden="true" />
             </Button>
           )}
         </div>
 
-        {/* Optional: Submit button that appears when expanded */}
-        {isExpanded && (
-          <Button
-            type="submit"
-            variant="ghost"
-            size="sm"
-            className="ml-2 h-9 px-3 text-sm"
-            disabled={!searchQuery.trim()}
-          >
-            Search
-          </Button>
-        )}
+        <Button type="submit" variant="ghost" size="lg" disabled={!searchQuery.trim()}>
+          Search
+        </Button>
       </form>
     </div>
   );
 }
-
-export default SearchBar;

@@ -3,8 +3,9 @@ import {SuggestedBooksSkeleton} from './suggested-books';
 
 export function DetailedBookSkeleton() {
   return (
-    <main className="min-h-screen w-full py-10 px-4 mx-auto">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="min-h-screen w-full py-10 px-4 mx-auto">
+      <p role="status" className="sr-only">Loading book details…</p>
+      <div aria-hidden="true" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="mb-6 flex items-center gap-2">
           <Skeleton className="w-6 h-6 rounded-full" />
           <Skeleton className="w-4 h-3" />
@@ -91,6 +92,6 @@ export function DetailedBookSkeleton() {
         </section>
         <SuggestedBooksSkeleton BOOKS_TO_FETCH={6} />
       </div>
-    </main>
+    </div>
   );
 }

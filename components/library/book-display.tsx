@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import {BookCover} from '@/components/book/book-cover';
 import {HoverCard, HoverCardContent, HoverCardTrigger} from '@/components/ui/hover-card';
 import {Button} from '@/components/ui/button';
 import {LocalBook} from '@/types';
@@ -19,6 +19,7 @@ const layoutClasses = {
   COMPACT: 'space-y-2 w-full',
   GRID: 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-6',
 };
+const gridCoverSizes = '(min-width: 1280px) 194px, (min-width: 768px) 230px, (min-width: 640px) 276px, calc(50vw - 40px)';
 
 export function BookDisplay({books, query}: BookDisplayProps) {
   const mode = useViewMode(m => m.mode);
@@ -31,6 +32,7 @@ export function BookDisplay({books, query}: BookDisplayProps) {
           <HugeiconsIcon
             icon={Search}
             className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4"
+            aria-hidden="true"
           />
           <h3 className="text-lg font-semibold mb-2">No books found</h3>
           <p className="text-sm text-muted-foreground">
@@ -56,24 +58,20 @@ export function BookDisplay({books, query}: BookDisplayProps) {
   }
 
   return (
-    <ul role="listbox" className={cn('transition-all duration-200', layoutClasses[mode])}>
-      {books.map((book: LocalBook, index) => (
-        <HoverCard key={book.slug}>
-          <HoverCardTrigger
-            render={
-              <div
-                title={book.title}
-                className={cn(
-                  'group/card relative duration-200 rounded-lg',
-                  isCompact &&
-                    'hover:bg-muted/50 border border-transparent hover:border-border px-2 py-1'
-                )}
-              >
+    <ul role="list" className={cn('transition-all duration-200', layoutClasses[mode])}>
+      {books.map((book, index) => (
+        <li key={book.slug} className="min-w-0">
+          <HoverCard>
+            <HoverCardTrigger
+              render={
                 <Link
                   href={`/book/${book.slug}`}
-                  aria-label={`Open ${book.title}`}
-                  role="listitem"
-                  className={cn('flex w-full', isCompact ? 'items-center gap-4' : 'flex-col')}
+                  className={cn(
+                    'group/card relative flex w-full rounded-lg duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    isCompact
+                      ? 'items-center gap-4 border border-transparent px-2 py-1 hover:border-border hover:bg-muted/50'
+                      : 'flex-col'
+                  )}
                 >
                   <div
                     className={cn(
@@ -81,31 +79,16 @@ export function BookDisplay({books, query}: BookDisplayProps) {
                       isCompact ? 'w-12 h-16 rounded-md' : 'w-full aspect-3/4'
                     )}
                   >
-                    {book.cover_url ? (
-                      <Image
-                        priority={index < 6}
-                        loading={index < 6 ? 'eager' : 'lazy'}
-                        src={book.cover_url}
-                        alt={book.title}
-                        fill
-                        sizes={
-                          isCompact
-                            ? '48px'
-                            : '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw'
-                        }
-                        quality={75}
-                        className={cn(
-                          'object-cover transition-transform duration-200 ease-out ',
-                          isCompact
-                            ? ''
-                            : 'group-hover/card:scale-[1.01] md:group-hover/card:scale-[1.02]'
-                        )}
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-                        No cover
-                      </div>
-                    )}
+                    <BookCover
+                      loading={index < 6 ? 'eager' : 'lazy'}
+                      src={book.cover_url}
+                      fill
+                      sizes={isCompact ? '48px' : gridCoverSizes}
+                      className={cn(
+                        'object-cover',
+                        !isCompact && 'motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover/card:scale-[1.01] motion-safe:md:group-hover/card:scale-[1.02]'
+                      )}
+                    />
                   </div>
                   <div className={cn('flex flex-col min-w-0', isCompact ? 'flex-1' : 'p-3')}>
                     <h3
@@ -121,59 +104,50 @@ export function BookDisplay({books, query}: BookDisplayProps) {
                       {book.author || 'Unknown'}
                     </p>
 
-                    {isCompact && book.download_count && (
+                    {isCompact && book.download_count != null && (
                       <span className="mt-1 text-xs text-muted-foreground">
                         {book.download_count.toLocaleString()} downloads
                       </span>
                     )}
                   </div>
                 </Link>
-              </div>
-            }
-          />
+              }
+            />
 
-          <HoverCardContent
-            className="hidden md:block w-72 p-4 bg-background/90 backdrop-blur-xl rounded-xl shadow-lg border border-border/50"
-            side="top"
-            align="center"
-            sideOffset={14}
-          >
-            <div className="flex gap-3">
-              <div className="relative w-20 h-28 shrink-0 rounded-md overflow-hidden bg-muted">
-                {book.cover_url ? (
-                  <Image
+            <HoverCardContent
+              className="hidden md:block w-72 p-4 bg-background/90 backdrop-blur-xl rounded-xl shadow-lg border border-border/50"
+              side="top"
+              align="center"
+              sideOffset={14}
+            >
+              <div className="flex gap-3">
+                <div className="relative w-20 h-28 shrink-0 rounded-md overflow-hidden bg-muted">
+                  <BookCover
                     src={book.cover_url}
-                    alt={book.title}
                     fill
                     sizes="80px"
-                    quality={75}
                     className="object-cover"
                   />
-                ) : (
-                  <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
-                    No cover
-                  </div>
-                )}
-              </div>
-
-              {/* TEXT */}
-              <div className="flex flex-col justify-between min-w-0">
-                <div>
-                  <h4 className="text-sm font-semibold leading-tight line-clamp-2">{book.title}</h4>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {book.author || 'Unknown'}
-                  </p>
                 </div>
 
-                {book.download_count && (
-                  <p className="text-xs text-muted-foreground">
-                    {book.download_count.toLocaleString()} downloads
-                  </p>
-                )}
+                <div className="flex flex-col justify-between min-w-0">
+                  <div>
+                    <p className="text-sm font-semibold leading-tight line-clamp-2">{book.title}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {book.author || 'Unknown'}
+                    </p>
+                  </div>
+
+                  {book.download_count != null && (
+                    <p className="text-xs text-muted-foreground">
+                      {book.download_count.toLocaleString()} downloads
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          </HoverCardContent>
-        </HoverCard>
+            </HoverCardContent>
+          </HoverCard>
+        </li>
       ))}
     </ul>
   );

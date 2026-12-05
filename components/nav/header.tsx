@@ -13,27 +13,26 @@ import {UserBar} from '../auth/menu/user-bar';
 export default async function Header() {
   if (!hasSupabaseConfig) return <EnvVarWarning />;
   const user = await getCurrentUser();
-  const isUser = !!user;
 
   return (
-    <nav
+    <header
       id="header"
       className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border/40 supports-backdrop-filter:bg-background/60"
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
         <div className="flex items-center gap-6">
           <Link prefetch href="/" className="hidden sm:flex items-center gap-2 group">
-            <HugeiconsIcon icon={Library} className="size-5" />
+            <HugeiconsIcon icon={Library} className="size-5" aria-hidden="true" />
             <span className="font-bold text-lg tracking-tight hidden sm:block">ReadHanded</span>
           </Link>
 
           <div className="sm:hidden">
             <Suspense>
-              <HeaderDrawer isUser={isUser} />
+              <HeaderDrawer />
             </Suspense>
           </div>
 
-          <div className="hidden sm:flex items-center gap-6">
+          <nav aria-label="Main navigation" className="hidden sm:flex items-center gap-6">
             {!user && (
               <Link
                 prefetch
@@ -62,7 +61,7 @@ export default async function Header() {
             >
               About
             </Link>
-          </div>
+          </nav>
         </div>
 
         <div className="flex items-center gap-3">
@@ -71,6 +70,6 @@ export default async function Header() {
           <UserBar user={user} />
         </div>
       </div>
-    </nav>
+    </header>
   );
 }

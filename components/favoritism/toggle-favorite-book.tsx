@@ -123,6 +123,12 @@ function ToggleFavoriteBook({
   };
 
   if (minimal) {
+    const bookActionLabel = favorites.hasError
+      ? actionLabel
+      : isFavorite
+        ? `Remove ${bookTitle} from favorites`
+        : `Add ${bookTitle} to favorites`;
+
     return (
       <Button
         title={!favorites.hasError && title ? title : actionLabel}
@@ -137,7 +143,7 @@ function ToggleFavoriteBook({
         variant={variant}
         size="icon"
         onClick={handleToggleFavorite}
-        aria-label={actionLabel}
+        aria-label={bookActionLabel}
       >
         {isToggling ? (
           <div className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />

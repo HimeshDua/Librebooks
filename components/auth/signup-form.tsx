@@ -3,6 +3,7 @@
 import {useFormStatus} from 'react-dom';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
+import {Label} from '@/components/ui/label';
 import {Button} from '@/components/ui/button';
 import {loginWithGoogle} from '@/lib/auth/actions/login';
 import {signup} from '@/lib/auth/actions/signup';
@@ -16,7 +17,7 @@ function SubmitButton() {
 
   return (
     <Button type="submit" disabled={pending}>
-      {pending && <HugeiconsIcon icon={Loader} className="size-4 mr-2 animate-spin" />}
+      {pending && <HugeiconsIcon icon={Loader} className="size-4 mr-2 motion-safe:animate-spin" aria-hidden="true" />}
       Create account
     </Button>
   );
@@ -26,27 +27,42 @@ function SignUpForm() {
   const [state, action] = useActionState(signup, {});
 
   return (
-    <main className="flex min-h-[90svh] items-center justify-center p-6">
+    <div className="flex min-h-[90svh] items-center justify-center p-6">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl">Create account</CardTitle>
+          <CardTitle className="text-2xl">
+            <h1>Create account</h1>
+          </CardTitle>
           <CardDescription>Sign up with email</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           <form action={action} className="flex flex-col gap-4">
-            <Input name="email" type="email" placeholder="Email" required />
-            <Input
-              name="password"
-              type="password"
-              placeholder="Password (min 6 characters)"
-              minLength={6}
-              required
-            />
-
-            {state?.error && <p className="text-sm text-red-500">{state.error}</p>}
-
-            <SubmitButton />
+            <div className="grid gap-2">
+              <Label htmlFor="signup-email">Email</Label>
+              <Input id="signup-email" name="email" type="email" autoComplete="username" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="signup-password">Password</Label>
+              <Input
+                id="signup-password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                aria-describedby="signup-password-hint"
+                minLength={6}
+                required
+              />
+              <p id="signup-password-hint" className="text-sm text-muted-foreground">
+                Use at least 6 characters.
+              </p>
+            </div>
+            <div className="grid">
+              <div role="alert">
+                {state.error && <p className="mb-3 text-sm text-destructive">{state.error}</p>}
+              </div>
+              <SubmitButton />
+            </div>
           </form>
 
           <div className="relative">
@@ -63,11 +79,13 @@ function SignUpForm() {
           </div>
 
           <form action={loginWithGoogle}>
-            <Button type="submit" variant="outline" className="w-full">Continue with Google</Button>
+            <Button type="submit" variant="outline" className="w-full">
+              Continue with Google
+            </Button>
           </form>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }
 

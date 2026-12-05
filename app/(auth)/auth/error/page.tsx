@@ -10,7 +10,9 @@ export default async function ErrorPage({searchParams}: {
       <div className="w-full max-w-sm">
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Sorry, something went wrong.</CardTitle>
+            <CardTitle className="text-2xl">
+              <h1>Something went wrong</h1>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">

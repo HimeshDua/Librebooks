@@ -1,48 +1,31 @@
 import type {Metadata, Viewport} from 'next';
 import {QueryProvider} from '@/components/providers/query-provider';
-import {Geist, Geist_Mono, Inter} from 'next/font/google';
+import {Inter} from 'next/font/google';
+import {siteDescription, siteName, siteOrigin} from '@/lib/seo/site';
 import './globals.css';
-import './tiptap.scss';
-import './readermode.css';
 
 const inter = Inter({subsets: ['latin'], variable: '--font-sans'});
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
-
-const defaultUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : 'http://localhost:3000';
-
 export const viewport: Viewport = {
-  maximumScale: 1,
-  userScalable: false,
   themeColor: '#0f172a',
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(defaultUrl),
+  metadataBase: new URL(siteOrigin),
   verification: {google: 'ZqN_pVPqcbynnIC9mI9y7Zk3IDzxfkwuP9hapELyTuU'},
-  title: 'ReadHanded',
-  description: 'Read free public-domain books online and save your favorites.',
-  applicationName: 'ReadHanded',
-  authors: [{name: 'Himesh Dua', url: 'https://librebooks.vercel.app'}],
+  title: {default: siteName, template: `%s | ${siteName}`},
+  description: siteDescription,
+  applicationName: siteName,
+  authors: [{name: 'Himesh Dua'}],
   creator: 'Himesh Dua',
   robots: {
     index: true,
     follow: true,
-    nocache: false,
+    'max-image-preview': 'large',
   },
   appleWebApp: {
     capable: true,
-    title: 'ReadHanded',
+    title: siteName,
     statusBarStyle: 'black-translucent',
     startupImage: [
       {url: '/ios/16.png', media: '(max-resolution: 16x16)'},
@@ -79,7 +62,7 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className="antialiased">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

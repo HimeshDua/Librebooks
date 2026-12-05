@@ -1,17 +1,9 @@
 import type {NextConfig} from 'next';
+import {BOOK_COVER_REMOTE_PATTERNS} from './lib/library/books/cover';
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'www.gutenberg.org',
-      },
-      {
-        protocol: 'https',
-        hostname: 'covers.openlibrary.org',
-      },
-    ],
+    remotePatterns: BOOK_COVER_REMOTE_PATTERNS,
   },
 };
 

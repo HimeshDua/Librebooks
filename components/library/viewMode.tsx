@@ -12,28 +12,36 @@ export function ViewModeToggle({className}: {className?: string}) {
 
   return (
     <div
+      role="group"
+      aria-label="Book view"
       className={cn(
         className,
         'flex items-center border border-border rounded-lg p-1 bg-background'
       )}
     >
       <Button
+        type="button"
         onClick={() => setViewMode('GRID')}
         variant={mode === 'GRID' ? 'default' : 'outline'}
         size="icon"
         className={cn('p-2 rounded-md transition-colors', 'rounded-r-none duration-150')}
         title="Grid view"
+        aria-label="Grid view"
+        aria-pressed={mode === 'GRID'}
       >
-        <HugeiconsIcon icon={Grid3x3} className="size-4" />
+        <HugeiconsIcon icon={Grid3x3} className="size-4" aria-hidden="true" />
       </Button>
       <Button
+        type="button"
         onClick={() => setViewMode('COMPACT')}
         variant={mode === 'GRID' ? 'outline' : 'default'}
         size="icon"
         className={cn('p-2 rounded-md transition-colors', 'rounded-l-none duration-150')}
         title="Compact view"
+        aria-label="Compact view"
+        aria-pressed={mode === 'COMPACT'}
       >
-        <HugeiconsIcon icon={List} className="size-4" />
+        <HugeiconsIcon icon={List} className="size-4" aria-hidden="true" />
       </Button>
     </div>
   );

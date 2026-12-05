@@ -14,31 +14,31 @@ import Link from 'next/link';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {Library, X} from '@hugeicons/core-free-icons';
 
-function HeaderDrawer({isUser}: {isUser: boolean}) {
+function HeaderDrawer() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
+    <Drawer open={open} onOpenChange={setOpen} autoFocus>
       <DrawerTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Open menu">
-          <HugeiconsIcon icon={Library} className="size-5" />
+          <HugeiconsIcon icon={Library} className="size-5" aria-hidden="true" />
         </Button>
       </DrawerTrigger>
 
-      <DrawerContent className="w-screen p-4 flex flex-col">
-        <DrawerHeader className="flex items-center justify-between">
+      <DrawerContent aria-describedby={undefined} className="w-full overflow-y-auto p-4">
+        <DrawerHeader className="flex-row items-center justify-between">
           <DrawerTitle className="font-semibold text-lg">ReadHanded menu</DrawerTitle>
           <DrawerClose asChild>
-            <Button variant="ghost" size="icon">
-              <HugeiconsIcon icon={X} className="size-5" />
+            <Button variant="ghost" size="icon" aria-label="Close menu">
+              <HugeiconsIcon icon={X} className="size-5" aria-hidden="true" />
             </Button>
           </DrawerClose>
         </DrawerHeader>
 
-        <div className="flex flex-col gap-4 mt-4">
+        <nav aria-label="Main navigation" className="mt-4 flex flex-col gap-4">
           <Link
             href="/"
-            onClick={() => setOpen(false)}
+            onNavigate={() => setOpen(false)}
             className="text-sm font-medium py-2 hover:text-primary transition-colors"
           >
             Go Home
@@ -46,7 +46,7 @@ function HeaderDrawer({isUser}: {isUser: boolean}) {
           <Link
             prefetch={true}
             href="/library"
-            onClick={() => setOpen(false)}
+            onNavigate={() => setOpen(false)}
             className="text-sm font-medium py-2 hover:text-primary transition-colors"
           >
             Browse Books
@@ -54,7 +54,7 @@ function HeaderDrawer({isUser}: {isUser: boolean}) {
           <Link
             prefetch
             href="/book/favorites"
-            onClick={() => setOpen(false)}
+            onNavigate={() => setOpen(false)}
             className="text-sm font-medium py-2 hover:text-primary transition-colors"
           >
             Your Favorites
@@ -62,12 +62,12 @@ function HeaderDrawer({isUser}: {isUser: boolean}) {
           <Link
             prefetch
             href="/about"
-            onClick={() => setOpen(false)}
+            onNavigate={() => setOpen(false)}
             className="text-sm font-medium py-2 hover:text-primary transition-colors"
           >
             Know About Us
           </Link>
-        </div>
+        </nav>
       </DrawerContent>
     </Drawer>
   );

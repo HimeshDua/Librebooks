@@ -13,7 +13,7 @@ export const bookDetailSchema = z.object({
   languages: strings,
   summaries: strings,
   bookshelves: strings,
-  cover_url: optionalUrl,
+  cover_url: z.string().optional().catch(undefined),
   epub_url: optionalUrl,
   pdf_url: optionalUrl,
   download_count: z.int().nonnegative().nullish(),

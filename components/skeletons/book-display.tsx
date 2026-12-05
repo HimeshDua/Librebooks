@@ -1,10 +1,10 @@
 export function BookDisplaySkeleton() {
   return (
-    <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+    <ul aria-hidden="true" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
       {Array.from({length: 12}).map((_, i) => (
         <li
           key={i}
-          className="group relative overflow-hidden rounded-lg bg-background border border-border animate-pulse"
+          className="group relative overflow-hidden rounded-lg bg-background border border-border motion-safe:animate-pulse"
         >
           <div className="relative w-full aspect-3/4 overflow-hidden">
             <div className="absolute inset-0 bg-linear-to-br from-muted via-muted/80 to-muted/60" />
@@ -22,7 +22,7 @@ export function BookDisplaySkeleton() {
             </div>
           </div>
 
-          <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
+          <div className="absolute inset-0 -translate-x-full motion-safe:animate-[shimmer_1.5s_infinite] bg-linear-to-r from-transparent via-white/5 to-transparent" />
         </li>
       ))}
     </ul>

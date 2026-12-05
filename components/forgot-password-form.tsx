@@ -9,10 +9,11 @@ import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/compo
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import Link from 'next/link';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWithoutRef<'div'>) {
   const [email, setEmail] = useState('');
+  const successHeading = useRef<HTMLHeadingElement>(null);
   const mutation = useMutation({
     gcTime: 0,
     mutationFn: async () => {
@@ -28,13 +29,18 @@ export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWi
     event.preventDefault();
     mutation.mutate();
   };
+  useEffect(() => {
+    if (mutation.isSuccess) successHeading.current?.focus();
+  }, [mutation.isSuccess]);
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       {mutation.isSuccess ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Check Your Email</CardTitle>
+            <CardTitle className="text-2xl">
+              <h1 ref={successHeading} tabIndex={-1}>Check your email</h1>
+            </CardTitle>
             <CardDescription>Password reset instructions sent</CardDescription>
           </CardHeader>
           <CardContent>
@@ -47,7 +53,7 @@ export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWi
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Reset Your Password</CardTitle>
+            <CardTitle className="text-2xl"><h1>Reset your password</h1></CardTitle>
             <CardDescription>
               Type in your email and we&apos;ll send you a link to reset your password
             </CardDescription>
@@ -59,17 +65,25 @@ export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWi
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
                     placeholder="m@example.com"
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                   />
                 </div>
-                {mutation.error && <p className="text-sm text-red-500">{mutation.error.message}</p>}
-                <Button type="submit" className="w-full" disabled={mutation.isPending}>
-                  {mutation.isPending ? 'Sending...' : 'Send reset email'}
-                </Button>
+                <div>
+                  <div role="alert">
+                    {mutation.error && (
+                      <p className="mb-3 text-sm text-destructive">{mutation.error.message}</p>
+                    )}
+                  </div>
+                  <Button type="submit" className="w-full" disabled={mutation.isPending}>
+                    {mutation.isPending ? 'Sending...' : 'Send reset email'}
+                  </Button>
+                </div>
               </div>
               <div className="mt-4 text-center text-sm">
                 Already have an account?{' '}

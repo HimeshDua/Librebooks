@@ -2,12 +2,11 @@
 
 import ToggleFavoriteBook from '@/components/favoritism/toggle-favorite-book';
 import {useFavoritesUserId} from '@/components/auth/favorites-auth-provider';
+import {BookCover} from '@/components/book/book-cover';
 import {SuggestedBooksSkeleton} from '@/components/skeletons/suggested-books';
-import {blurDataUrl} from '@/data';
 import {getSuggestedBooks, SUGGESTED_BOOK_COUNT} from '@/lib/library/books/actions/get-suggested-book';
 import {accountSuggestionsKey, useFavoriteIds} from '@/lib/library/books/favorites/queries';
 import {useQuery} from '@tanstack/react-query';
-import Image from 'next/image';
 import Link from 'next/link';
 
 type Props = {
@@ -42,16 +41,31 @@ export default function SuggestedBookSection({currentBookId, languages, userId: 
     <section className="flex flex-col gap-y-6">
       <h2 className="text-3xl font-medium md:text-3xl tracking-tighter">You might also like</h2>
 
-      <ul className={`grid ${gridCols} gap-4 md:gap-5 lg:gap-6`}>
+      <ul role="list" className={`grid ${gridCols} gap-4 md:gap-5 lg:gap-6`}>
         {books.map((book, index) => (
           <li
             key={book.id}
             className="group relative min-h-24 h-full w-full min-w-12 opacity-0 fade-in"
             style={{'--i': index} as React.CSSProperties}
           >
+            <Link
+              href={`/book/${book.slug}`}
+              className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <div className="relative aspect-3/4 rounded-2xl overflow-hidden border">
+                <BookCover
+                  src={book.cover_url}
+                  fill
+                  sizes="(min-width: 1280px) 167px, (min-width: 1024px) 146px, (min-width: 768px) 232px, (min-width: 640px) 182px, (min-width: 480px) calc((100vw - 96px) / 3), calc(50vw - 40px)"
+                  className="object-cover"
+                />
+              </div>
+
+              <p className="mt-3 text-sm font-medium line-clamp-2">{book.title}</p>
+            </Link>
+
             <ToggleFavoriteBook
               minimal
-              title="Add To Favorite"
               variant="secondary"
               userId={serverUserId}
               bookId={book.id}
@@ -59,22 +73,6 @@ export default function SuggestedBookSection({currentBookId, languages, userId: 
               containerClassName="bg-secondary/40 hover:bg-secondary/50 border border-accent/50 size-8 sm:size-9"
               className="size-8 sm:size-9"
             />
-
-            <Link href={`/book/${book.slug}`}>
-              <div className="relative aspect-3/4 rounded-2xl overflow-hidden border">
-                <Image
-                  src={book.cover_url || '/default-book-cover.jpg'}
-                  alt={book.title}
-                  placeholder="blur"
-                  blurDataURL={blurDataUrl}
-                  fill
-                  sizes="(max-width: 480px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 33vw, 16vw"
-                  className="object-cover"
-                />
-              </div>
-
-              <p className="mt-3 text-sm font-medium line-clamp-2">{book.title}</p>
-            </Link>
           </li>
         ))}
       </ul>

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import {Button} from '../ui/button';
 import {cn} from '@/lib/utils';
 import {ALL_CATEGORIES, libraryHref} from '@/lib/library/catalog/params';
 
@@ -11,94 +10,42 @@ type PaginationControlsProps = {
 };
 
 export function PaginationControls({category, query, page, totalPages}: PaginationControlsProps) {
-  const prevDisabled = page <= 1;
-  const nextDisabled = page >= totalPages;
+  if (totalPages <= 1) return null;
 
   const makeUrl = (newPage: number) =>
     libraryHref({page: newPage, q: query, category: category || ALL_CATEGORIES});
+  const previous = page > 1 ? makeUrl(page - 1) : null;
+  const next = page < totalPages ? makeUrl(page + 1) : null;
+  const controlClassName = cn(
+    'inline-flex h-9 items-center rounded-xl border border-border bg-background px-3 text-sm font-medium',
+    'hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+    'disabled:opacity-50 disabled:hover:bg-background'
+  );
 
   return (
-    <>
-      <div
-        className={cn(
-          'md:hidden fixed inset-x-0 bottom-0 z-40 px-3 py-2',
-          'bg-background/95 backdrop-blur-sm border-t border-border'
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 w-full text-[0.6rem]">
-          <Link
-            prefetch
-            href={makeUrl(Math.max(1, page - 1))}
-            aria-disabled={prevDisabled}
-            className="flex-1 min-w-0"
-          >
-            <Button
-              className="w-full rounded-lg text-center font-medium truncate"
-              variant="outline"
-              size="sm"
-              disabled={prevDisabled}
-            >
-              ← Prev
-            </Button>
-          </Link>
-
-          <div className="px-2 py-2 text-nowrap rounded-full bg-muted font-semibold flex items-center justify-center shrink-0 min-w-28">
-            {page} / {totalPages || 1}
-          </div>
-
-          <Link
-            prefetch
-            href={makeUrl(Math.min(totalPages || 1, page + 1))}
-            aria-disabled={nextDisabled}
-            className="flex-1 min-w-0"
-          >
-            <Button
-              className="w-full rounded-lg text-center font-medium truncate"
-              variant="outline"
-              size="sm"
-              disabled={nextDisabled}
-            >
-              Next →
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Desktop Pagination */}
-      <nav
-        className="hidden md:flex items-center justify-center gap-3 mt-10 w-full"
-        aria-label="Pagination"
-      >
-        <Link prefetch href={makeUrl(Math.max(1, page - 1))} aria-disabled={prevDisabled}>
-          <Button
-            className="rounded-xl text-center"
-            variant="outline"
-            size="sm"
-            disabled={prevDisabled}
-          >
-            ← Previous
-          </Button>
+    <nav
+      aria-label="Book results pages"
+      className="flex w-full flex-wrap items-center justify-center gap-2 md:gap-3"
+    >
+      {previous ? (
+        <Link href={previous} prefetch rel="prev" className={controlClassName}>
+          Previous
         </Link>
+      ) : (
+        <button type="button" disabled className={controlClassName}>Previous</button>
+      )}
 
-        <div className="px-3 py-2 rounded-full bg-muted text-sm font-semibold min-w-20 text-center">
-          Page {page} / {totalPages || 1}
-        </div>
+      <p className="rounded-full bg-muted px-3 py-2 text-center text-sm font-semibold">
+        Page {page} of {totalPages}
+      </p>
 
-        <Link
-          prefetch
-          href={makeUrl(Math.min(totalPages || 1, page + 1))}
-          aria-disabled={nextDisabled}
-        >
-          <Button
-            className="rounded-xl text-center"
-            variant="outline"
-            size="sm"
-            disabled={nextDisabled}
-          >
-            Next →
-          </Button>
+      {next ? (
+        <Link href={next} prefetch rel="next" className={controlClassName}>
+          Next
         </Link>
-      </nav>
-    </>
+      ) : (
+        <button type="button" disabled className={controlClassName}>Next</button>
+      )}
+    </nav>
   );
 }

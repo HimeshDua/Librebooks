@@ -1,14 +1,21 @@
-'use server';
 import Image from 'next/image';
 import Link from 'next/link';
 import {Button} from '@/components/ui/button';
 import {ArrowRight} from '@hugeicons/core-free-icons';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {blurDataUrl} from '@/data';
+import {publicPageMetadata} from '@/lib/seo/metadata';
+
+export const metadata = publicPageMetadata({
+  path: '/about',
+  title: 'About',
+  description:
+    'Learn how ReadHanded helps you discover public-domain books, save favorites, and pick up where you left off on the same device.',
+});
 
 export default async function page() {
   return (
-    <main className="flex flex-col items-center justify-center px-6 py-20 mx-auto">
+    <div className="flex flex-col items-center justify-center px-6 py-20 mx-auto">
       <div className="max-w-4xl w-full text-center space-y-8">
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
           About <span className="text-primary">ReadHanded</span>
@@ -24,7 +31,7 @@ export default async function page() {
             preload
             placeholder="blur"
             blurDataURL={blurDataUrl}
-            loading="eager"
+            sizes="(min-width: 944px) 896px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 80px)"
             src="/lib-image.png"
             alt="Modern digital library"
             className="object-cover aspect-video scale-[1.006] "
@@ -45,6 +52,6 @@ export default async function page() {
           }
         />
       </div>
-    </main>
+    </div>
   );
 }

@@ -33,7 +33,7 @@ export function UpdatePasswordForm({className, ...props}: React.ComponentPropsWi
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Reset Your Password</CardTitle>
+          <CardTitle className="text-2xl"><h1>Reset your password</h1></CardTitle>
           <CardDescription>Please enter your new password below.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -43,17 +43,24 @@ export function UpdatePasswordForm({className, ...props}: React.ComponentPropsWi
                 <Label htmlFor="password">New password</Label>
                 <Input
                   id="password"
+                  name="password"
                   type="password"
-                  placeholder="New password"
+                  autoComplete="new-password"
                   required
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                 />
               </div>
-              {mutation.error && <p className="text-sm text-red-500">{mutation.error.message}</p>}
-              <Button type="submit" className="w-full" disabled={mutation.isPending}>
-                {mutation.isPending ? 'Saving...' : 'Save new password'}
-              </Button>
+              <div>
+                <div role="alert">
+                  {mutation.error && (
+                    <p className="mb-3 text-sm text-destructive">{mutation.error.message}</p>
+                  )}
+                </div>
+                <Button type="submit" className="w-full" disabled={mutation.isPending}>
+                  {mutation.isPending ? 'Saving...' : 'Save new password'}
+                </Button>
+              </div>
             </div>
           </form>
         </CardContent>
