@@ -91,7 +91,6 @@ export function UserBookActions({userId, book}: {userId: string | null; book: Pi
                 </div>
               }
               triggerClassName={cn(
-                'border border-foreground/18 bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
                 'w-full md:w-auto py-4',
                 'cursor-pointer transition-all duration-200',
                 isRedirecting === 'auth' && 'opacity-70 cursor-not-allowed'

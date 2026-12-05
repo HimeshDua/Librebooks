@@ -80,7 +80,9 @@ export default function CatalogHome() {
             <Link href="/library" className={buttonStyles.primary}>
               Explore the library <span aria-hidden="true">→</span>
             </Link>
-            <a href="#moods">Browse by mood</a>
+            <a href="#moods" className={`${s.moodAction} ${buttonStyles.secondary}`}>
+              Browse by mood
+            </a>
           </div>
         </div>
         <div className="ss-stage" data-book-stage="">

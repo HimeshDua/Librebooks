@@ -100,7 +100,7 @@ export default function ReaderSample({ index }: { index: number }) {
           Read book
         </Link>
         <Link
-          className={s.details}
+          className={`${s.details} ${buttonStyles.outline}`}
           href={'/book/' + book.slug}
           aria-label={'Book details, ' + book.title}
         >

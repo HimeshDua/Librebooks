@@ -4,8 +4,6 @@
   margin-inline: auto;
   padding: 0 clamp(0.25rem, 2vw, 1.5rem) 0;
   --control-radius: calc(var(--radius) - 2px);
-  --control-line: color-mix(in srgb, var(--foreground) 18%, transparent);
-  --control-shadow: 0 1px 2px rgb(0 0 0 / 9%);
   --link: color-mix(in oklab, var(--primary) 88%, var(--foreground));
   color: var(--foreground);
 }
@@ -42,6 +40,9 @@
   font-weight: 550;
   line-height: 1.25rem;
   cursor: pointer;
+}
+.moodAction {
+  box-shadow: inset 0 0 0 1px var(--edge), var(--action-shadow);
 }
 .catalog :is(a, input, button):focus-visible {
   outline: 2px solid var(--ring);
@@ -525,20 +526,11 @@
   align-items: center;
   justify-content: center;
   height: 44px;
-  border: 1px solid var(--control-line);
-  border-radius: var(--control-radius);
-  background: var(--card);
-  box-shadow: var(--control-shadow);
+  border: 1px solid var(--edge);
   cursor: pointer;
-}
-.details {
   padding: 0 1rem;
   font-size: 0.9rem;
   font-weight: 550;
-}
-.details:hover {
-  color: var(--link);
-  background: var(--muted);
 }
 .readActions {
   margin-top: 0.6rem;
