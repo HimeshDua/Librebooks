@@ -134,52 +134,41 @@ export function useReaderHighlights(id: string, rendition: Rendition | undefined
 
   useEffect(() => {
     if (!rendition || !ready) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let draft: {edit?: SelectionEdit; range: Range} | undefined;
+    type Session = {draft?: {edit?: SelectionEdit; range: Range}};
+    let session: Session = {};
     let doc: Document | undefined;
     const endSelection = () => {
       if (!doc?.getSelection()?.isCollapsed) return;
-      draft = undefined;
-      clearTimeout(timer);
+      session = {};
     };
     const selected: NonNullable<IEpubViewProps['handleTextSelected']> = (cfi, contents) => {
       if (mobile && doc !== contents.window.document) {
         doc?.removeEventListener('selectionchange', endSelection);
         doc = contents.window.document;
         doc.addEventListener('selectionchange', endSelection);
-        draft = undefined;
+        session = {};
       }
-      const apply = async () => {
-        try {
-          const selection = contents.window.getSelection();
-          if (!selection?.rangeCount || selection.isCollapsed) return;
-          const range = mobile ? contents.cfiFromRange(selection.getRangeAt(0)) : cfi;
-          const live = selection.getRangeAt(0).cloneRange();
-          if (!mobile) selection.removeAllRanges();
-          await change(saved => {
-            // Recompute a handle adjustment from the original passages. This
-            // also restores a previously covered passage when the handle retreats.
-            const resizing = draft && live.compareBoundaryPoints(live.END_TO_START, draft.range) < 0 &&
-              live.compareBoundaryPoints(live.START_TO_END, draft.range) > 0;
-            const before = beforeSelectionEdit(saved, resizing ? draft?.edit : undefined);
-            const edit = mergeBookHighlight(before, range, contents);
-            if (mobile && !selection.isCollapsed) draft = {edit: edit ?? undefined, range: live};
-            return edit?.next ?? before;
-          });
-        } catch {
-          toast.error('Couldn’t highlight this passage');
-        }
-      };
-      if (mobile) {
-        clearTimeout(timer);
-        timer = setTimeout(apply, 450);
-      } else {
-        apply();
-      }
+      // epub.js already waits for selection changes to settle. Capture the
+      // range now so tapping away cannot cancel a pending save.
+      const active = session;
+      const selection = contents.window.getSelection();
+      if (!selection?.rangeCount || selection.isCollapsed) return;
+      const live = selection.getRangeAt(0).cloneRange();
+      if (!mobile) selection.removeAllRanges();
+      void change(saved => {
+        // Each transaction sees earlier edits from this gesture, even if a
+        // new gesture has started while IndexedDB was busy.
+        const {draft} = active;
+        const resizing = draft && live.compareBoundaryPoints(live.END_TO_START, draft.range) < 0 &&
+          live.compareBoundaryPoints(live.START_TO_END, draft.range) > 0;
+        const before = beforeSelectionEdit(saved, resizing ? draft?.edit : undefined);
+        const edit = mergeBookHighlight(before, cfi, contents);
+        if (mobile) active.draft = {edit: edit ?? undefined, range: live};
+        return edit?.next ?? before;
+      }).catch(() => toast.error('Couldn’t highlight this passage'));
     };
     rendition.on('selected', selected);
     return () => {
-      clearTimeout(timer);
       doc?.removeEventListener('selectionchange', endSelection);
       rendition.off('selected', selected);
     };
