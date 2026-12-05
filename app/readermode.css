@@ -37,3 +37,14 @@
 .reader-shell:has(> .reader-failure) > :not(.reader-failure) {
   display: none;
 }
+
+#reader-container .reader-highlight rect {
+  fill: #ae0c53;
+  fill-opacity: .25;
+  mix-blend-mode: normal;
+}
+
+.dark #reader-container .reader-highlight rect {
+  fill: #ff83b4;
+  fill-opacity: .32;
+}

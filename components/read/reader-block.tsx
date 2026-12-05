@@ -7,6 +7,9 @@ import {useEffect, useState, useRef} from 'react';
 import {createPortal} from 'react-dom';
 import {ThemeToggleButton} from '../essentials/toggle-theme-button';
 import {useIsMobile} from '@/hooks/useIsMobile';
+import {useReaderHighlights} from './use-reader-highlights';
+import {enableReaderTouch} from './reader-touch';
+import {toast} from 'sonner';
 import {getReadingLocation, saveReadingLocation} from '@/lib/reader/progress';
 import {downloadEpub, loadEpub} from '@/lib/reader/reader-data';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
@@ -40,11 +43,6 @@ type TocItem = {
   href: string;
 };
 
-type Highlight = {
-  text: string;
-  cfiRange: string;
-};
-
 export default function ReaderComponent({id}: {id: string}) {
   const queryClient = useQueryClient();
   const [readerShell, setReaderShell] = useState<HTMLDivElement | null>(null);
@@ -58,8 +56,8 @@ export default function ReaderComponent({id}: {id: string}) {
   });
   const [location, setLocation] = useState(() => getReadingLocation(id));
 
-  const [selections, setSelections] = useState<Highlight[]>([]);
   const [rendition, setRendition] = useState<Rendition>();
+  const [highlightsOpen, setHighlightsOpen] = useState(false);
 
   const [renderKey, setRenderKey] = useState<number>(0);
   const [fontSize, setFontSize] = useState<number>(100);
@@ -68,10 +66,11 @@ export default function ReaderComponent({id}: {id: string}) {
   const [showToc, setShowToc] = useState(false);
   const [toc, setToc] = useState<TocItem[]>([]);
   const {resolvedTheme} = useTheme();
+  const isMobile = useIsMobile();
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const router = useRouter();
   const readerTheme = resolvedTheme === 'dark' ? 'readhanded-dark' : 'readhanded-light';
-  const highlightColor = resolvedTheme === 'dark' ? 'oklch(0.66 0.21 354)' : 'oklch(0.59 0.22 1)';
+  const {highlights: selections, savedLocally, remove} = useReaderHighlights(id, rendition, Boolean(isMobile));
 
   const retryDownload = () => {
     void queryClient.fetchQuery({
@@ -84,20 +83,6 @@ export default function ReaderComponent({id}: {id: string}) {
       // The query exposes the error to the reader.
     });
   };
-
-  useEffect(() => {
-    if (!rendition) return;
-
-    const selectText: NonNullable<IEpubViewProps['handleTextSelected']> = (cfiRange, contents) => {
-      setSelections(list => list.concat({text: rendition.getRange(cfiRange).toString(), cfiRange}));
-      rendition.annotations.add('highlight', cfiRange, {}, undefined, 'my-class', {fill: highlightColor});
-      contents.window.getSelection()?.removeAllRanges();
-    };
-    rendition.on('selected', selectText);
-    return () => {
-      rendition.off('selected', selectText);
-    };
-  }, [highlightColor, rendition]);
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(!!document.fullscreenElement);
@@ -132,6 +117,25 @@ export default function ReaderComponent({id}: {id: string}) {
   useEffect(() => {
     rendition?.themes.select(readerTheme);
   }, [rendition, readerTheme]);
+
+  const goToHighlight = async (cfi: string) => {
+    if (!rendition) return;
+    try {
+      const range = await rendition.book.getRange(cfi);
+      if (!range || range.collapsed) throw new Error('Passage unavailable');
+      setHighlightsOpen(false);
+      const onError = () => toast.error('Couldn’t open this passage');
+      rendition.on('displayError', onError);
+      // EPUB.js emits displayError without settling the display promise.
+      const timeout = setTimeout(() => rendition.off('displayError', onError), 10000);
+      void rendition.display(cfi).catch(onError).finally(() => {
+        clearTimeout(timeout);
+        rendition.off('displayError', onError);
+      });
+    } catch {
+      toast.error('Couldn’t open this passage');
+    }
+  };
 
   const adjustFontSize = (delta: number) => {
     const newSize = Math.min(160, Math.max(80, fontSize + delta));
@@ -174,7 +178,6 @@ export default function ReaderComponent({id}: {id: string}) {
     setLocation(href);
   };
 
-  const isMobile = useIsMobile();
 
   if (!book.data && (book.isFetching || book.isPending)) {
     return <ReaderSkeleton />;
@@ -198,141 +201,136 @@ export default function ReaderComponent({id}: {id: string}) {
 
   return (
     <div ref={setReaderShell} className="reader-shell relative flex flex-col h-screen pb-8 bg-background text-foreground transition-all overflow-hidden">
-      {!isMobile && (
-        <div className="fixed bottom-20 right-4 z-50">
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button
-                  size="icon"
-                  className="h-12 w-12 rounded-full shadow-lg relative hover:scale-105 transition-transform duration-200"
-                  title={
-                    selections.length > 0
-                      ? `View ${selections.length} highlight${selections.length !== 1 ? 's' : ''}`
-                      : 'No highlights yet'
-                  }
-                >
-                  <HugeiconsIcon icon={Bookmark} className="size-5" />
-                  {selections.length > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-6 w-6 flex items-center justify-center">
-                      {selections.length}
-                    </span>
-                  )}
-                </Button>
-              }
-            />
-            <PopoverContent className="w-80" align="end" side="top" dir="tl">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-medium leading-none">Highlights</h4>
-                  {selections.length > 0 && (
-                    <span className="text-xs text-muted-foreground">
-                      {selections.length} item{selections.length !== 1 ? 's' : ''}
-                    </span>
-                  )}
-                </div>
-                <div className="max-h-80 overflow-y-auto">
-                  {selections.length > 0 ? (
-                    <ul className="space-y-4">
-                      {selections.map(({text, cfiRange}, i) => (
-                        <li
-                          key={i}
-                          className="p-3 bg-muted/50 rounded-lg group hover:bg-muted/70 transition-colors"
-                        >
-                          <div className="flex justify-between items-start mb-2">
-                            <span className="text-xs text-muted-foreground">Highlight {i + 1}</span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                rendition?.display(cfiRange);
-                              }}
-                              className="h-6 px-2 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
-                            >
-                              <HugeiconsIcon icon={ArrowRight} className="size-3 mr-1" />
-                              Go to
-                            </Button>
-                          </div>
-                          <p className="text-sm line-clamp-3 italic mb-3">{text}</p>
-                          <div className="flex gap-2 mt-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                navigator.clipboard.writeText(text);
-                                // You could add a toast notification here
-                              }}
-                              className="h-6 px-2 text-xs flex-1"
-                            >
-                              <HugeiconsIcon icon={Copy} className="size-3 mr-1" />
-                              Copy
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => {
-                                rendition?.annotations.remove(cfiRange, 'highlight');
-                                setSelections(selections.filter((item, j) => j !== i));
-                              }}
-                              className="h-6 px-2 text-xs flex-1"
-                            >
-                              <HugeiconsIcon icon={Trash} className="size-3 mr-1" />
-                              Remove
-                            </Button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="py-8 text-center space-y-4">
-                      <Pip size={84} />
-                      <div>
-                        <h5 className="font-medium mb-1">No highlights yet</h5>
-                        <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-                          Select any text while reading to save it here for later reference
-                        </p>
-                      </div>
-                      <div className="pt-2">
-                        <div className="inline-flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full">
-                          <HugeiconsIcon icon={MousePointer} className="size-3" />
-                          <span>Click & drag to select text</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
+      <div className="fixed bottom-20 right-4 z-50">
+        <Popover open={highlightsOpen} onOpenChange={setHighlightsOpen}>
+          <PopoverTrigger
+            render={
+              <Button
+                size="icon"
+                className="h-12 w-12 rounded-full shadow-lg relative hover:scale-105 transition-transform duration-200"
+                aria-label="Highlights"
+                title={
+                  selections.length > 0
+                    ? `View ${selections.length} highlight${selections.length !== 1 ? 's' : ''}`
+                    : 'No highlights yet'
+                }
+              >
+                <HugeiconsIcon icon={Bookmark} className="size-5" />
                 {selections.length > 0 && (
-                  <div className="pt-2 border-t">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>Highlights are saved locally</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          const confirm = window.confirm(
-                            `Are you sure you want to remove all ${selections.length} highlight${selections.length !== 1 ? 's' : ''}?`
-                          );
-                          if (confirm) {
-                            selections.forEach(({cfiRange}) => {
-                              rendition?.annotations.remove(cfiRange, 'highlight');
-                            });
-                            setSelections([]);
-                          }
-                        }}
-                        className="h-6 px-2 text-xs text-destructive hover:text-destructive"
-                        disabled={selections.length === 0}
+                  <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-6 w-6 flex items-center justify-center">
+                    {selections.length}
+                  </span>
+                )}
+              </Button>
+            }
+          />
+          <PopoverContent className="w-80 max-w-[calc(100vw-2rem)]" align="end" side="top" aria-label="Highlights">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium leading-none">Highlights</h4>
+                {selections.length > 0 && (
+                  <span className="text-xs text-muted-foreground">
+                    {selections.length} item{selections.length !== 1 ? 's' : ''}
+                  </span>
+                )}
+              </div>
+              <div className="max-h-80 overflow-y-auto">
+                {selections.length > 0 ? (
+                  <ul className="space-y-4">
+                    {selections.map(({text, cfiRange, sectionIndex, offset}, i) => (
+                      <li
+                        key={cfiRange}
+                        className="p-3 bg-muted/50 rounded-lg group hover:bg-muted/70 transition-colors"
                       >
-                        Clear all
-                      </Button>
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="text-xs text-muted-foreground">Highlight {i + 1}</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void goToHighlight(cfiRange)}
+                            className="h-6 px-2 text-xs [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+                          >
+                            <HugeiconsIcon icon={ArrowRight} className="size-3 mr-1" />
+                            Go to
+                          </Button>
+                        </div>
+                        <p className="text-sm line-clamp-3 italic mb-3">{text}</p>
+                        <div className="flex gap-2 mt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(text);
+                                toast.success('Highlight copied');
+                              } catch {
+                                toast.error('Couldn’t copy highlight');
+                              }
+                            }}
+                            className="h-6 px-2 text-xs flex-1"
+                          >
+                            <HugeiconsIcon icon={Copy} className="size-3 mr-1" />
+                            Copy
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => remove([{text, cfiRange, sectionIndex, offset}])}
+                            className="h-6 px-2 text-xs flex-1"
+                          >
+                            <HugeiconsIcon icon={Trash} className="size-3 mr-1" />
+                            Remove
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="py-8 text-center space-y-4">
+                    <Pip size={84} />
+                    <div>
+                      <h5 className="font-medium mb-1">No highlights yet</h5>
+                      <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                        Select any text while reading to save it here for later reference
+                      </p>
+                    </div>
+                    <div className="pt-2">
+                      <div className="inline-flex items-center gap-2 text-xs text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full">
+                        <HugeiconsIcon icon={MousePointer} className="size-3" />
+                        <span>{isMobile ? 'Touch and hold to select text' : 'Click & drag to select text'}</span>
+                      </div>
                     </div>
                   </div>
                 )}
               </div>
-            </PopoverContent>
-          </Popover>
-        </div>
-      )}
+
+              {selections.length > 0 && (
+                <div className="pt-2 border-t">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{savedLocally ? 'Highlights are saved locally' : 'Local storage unavailable'}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        const confirm = window.confirm(
+                          `Are you sure you want to remove all ${selections.length} highlight${selections.length !== 1 ? 's' : ''}?`
+                        );
+                        if (confirm) {
+                          remove(selections);
+                        }
+                      }}
+                      className="h-6 px-2 text-xs text-destructive hover:text-destructive"
+                      disabled={selections.length === 0}
+                    >
+                      Clear all
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
       {/* Top Controls */}
 
       <header
@@ -523,7 +521,7 @@ export default function ReaderComponent({id}: {id: string}) {
 
         {/* React Reader */}
         <ReactReader
-          swipeable={isMobile ? true : false}
+          swipeable={false}
           url={book.data}
           key={renderKey}
           location={location}
@@ -568,10 +566,9 @@ export default function ReaderComponent({id}: {id: string}) {
             });
 
             renditionProp.hooks.content.register((contents: ReturnType<Rendition['getContents']>) => {
-              const document = contents.document;
-              const style = document.createElement('style');
-              style.textContent = '.epubjs-hl { border: 1px solid black; }';
-              document.head.appendChild(style);
+              enableReaderTouch(contents.document, direction => {
+                void (direction === 'left' ? renditionProp.next() : renditionProp.prev());
+              });
             });
 
             renditionProp.book.loaded.navigation.then(tocData => {
