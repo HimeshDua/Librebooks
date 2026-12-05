@@ -25,15 +25,15 @@ export default async function page() {
           ReadHanded helps you discover and read public-domain books without distractions.
         </p>
 
-        <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-md">
+        <div className="relative w-full aspect-[1200/630] rounded-2xl overflow-hidden shadow-md">
           <Image
             fill
             preload
             placeholder="blur"
             blurDataURL={blurDataUrl}
             sizes="(min-width: 944px) 896px, (min-width: 768px) calc(100vw - 48px), calc(100vw - 80px)"
-            src="/lib-image.png"
-            alt="Modern digital library"
+            src="/social-card.png"
+            alt="ReadHanded — Open a classic. Keep your place."
             className="object-cover aspect-video scale-[1.006] "
           />
         </div>

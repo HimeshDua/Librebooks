@@ -1,5 +1,6 @@
 'use server';
 import Link from 'next/link';
+import {BrandLogo} from '@/components/brand-logo';
 
 async function Footer() {
   return (
@@ -14,7 +15,7 @@ async function Footer() {
           >
             Project Gutenberg
           </a>{' '}
-          · ReadHanded
+          · <Link href="/" className="inline-flex items-center gap-2 align-middle"><BrandLogo /> ReadHanded</Link>
         </p>
         {/* Project credit */}
         <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
