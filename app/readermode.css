@@ -32,3 +32,8 @@
 #reader-container > div > div > button {
   display: none !important;
 }
+
+/* Keep the EPUB mounted for retry, but remove its inactive controls from keyboard navigation. */
+.reader-shell:has(> .reader-failure) > :not(.reader-failure) {
+  display: none;
+}

@@ -26,26 +26,30 @@ export function UserBar({user}: {user: CurrentUser | null}) {
 
   return menuUser ? (
     <UserMenuWithBadge user={menuUser} favoriteCount={favoriteCount} isMobile={isMobile} />
-  ) : (
-    <div className="flex items-center gap-2">
+  ) : <GuestActions />;
+}
+
+export function GuestActions({onNavigate}: {onNavigate?: () => void}) {
+  return (
+    <div className={onNavigate ? 'mt-4 flex justify-center gap-4 border-t pt-4 sm:hidden' : 'hidden items-center gap-2 sm:flex'}>
       <Button
         nativeButton={false}
         render={
-          <Link prefetch href="/auth/login">
+          <Link onNavigate={onNavigate} prefetch href="/auth/login">
             Log In
           </Link>
         }
         variant="ghost"
-        className="px-1 sm:px-3"
+        className="h-10 px-3 sm:h-9"
       />
       <Button
         nativeButton={false}
         render={
-          <Link prefetch href="/auth/sign-up">
+          <Link onNavigate={onNavigate} prefetch href="/auth/sign-up">
             Sign Up
           </Link>
         }
-        className="font-semibold"
+        className="h-10 px-4 font-semibold sm:h-9"
       />
     </div>
   );

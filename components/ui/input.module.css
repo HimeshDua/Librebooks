@@ -1,0 +1,14 @@
+:global(.dark) .field:is(
+  [data-slot='input']:not(:disabled, [aria-invalid='true']),
+  [data-slot='input-group']:not(:has([data-slot][aria-invalid='true'], [data-slot='input-group-control']:disabled))
+) {
+  border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+.field:is(
+  [data-slot='input']:focus-visible,
+  [data-slot='input-group']:has([data-slot='input-group-control']:focus-visible)
+):not(:global([data-slot='combobox-content']) *) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

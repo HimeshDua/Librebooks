@@ -8,65 +8,32 @@ import HeaderDrawer from './header-drawer';
 import {BrandLogo} from '@/components/brand-logo';
 import SearchBar from './search-bar';
 import {UserBar} from '../auth/menu/user-bar';
+import {NavigationLinks} from './navigation-links';
+import s from './header.module.css';
 
 export default async function Header() {
   if (!hasSupabaseConfig) return <EnvVarWarning />;
   const user = await getCurrentUser();
 
   return (
-    <header
-      id="header"
-      className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border/40 supports-backdrop-filter:bg-background/60"
-    >
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
-        <div className="flex items-center gap-1 sm:gap-6">
-          <Link prefetch href="/" aria-label="Readhanded home" className="flex items-center gap-2">
-            <BrandLogo />
-            <span className="font-bold text-lg tracking-tight hidden sm:block">Readhanded</span>
-          </Link>
-
-          <div className="sm:hidden">
-            <Suspense>
-              <HeaderDrawer />
-            </Suspense>
-          </div>
-
-          <nav aria-label="Main navigation" className="hidden sm:flex items-center gap-6">
-            {!user && (
-              <Link
-                prefetch
-                href="/"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Home
-              </Link>
-            )}
-            <Link
-              prefetch
-              href="/library"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Browse
-            </Link>
-            <Link
-              href="/book/favorites"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Favorites
-            </Link>
-            <Link
-              href="/about"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              About
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-1 sm:gap-3">
-          <ThemeToggleButton />
+    <header id="header" className={s.header}>
+      <div className={s.inner}>
+        <Link prefetch href="/" aria-label="Readhanded home" className={s.brand}>
+          <BrandLogo />
+          Readhanded
+        </Link>
+        <Suspense>
+          <NavigationLinks />
+        </Suspense>
+        <div className={s.tools}>
           <SearchBar />
-          <UserBar user={user} />
+          <ThemeToggleButton />
+          <div className={s.account}>
+            <UserBar user={user} />
+          </div>
+          <div className={s.menu}>
+            <HeaderDrawer guest={!user} />
+          </div>
         </div>
       </div>
     </header>

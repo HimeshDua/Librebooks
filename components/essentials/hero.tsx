@@ -73,8 +73,7 @@ export default function CatalogHome() {
             </span>
           </h1>
           <p>
-            Read free books in your browser. Come back on this device and pick up where you left
-            off.
+            Read free books in your browser. We save your place on this device.
           </p>
           <div className={s.actions}>
             <Link href="/library" className={buttonStyles.primary}>

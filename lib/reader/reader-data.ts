@@ -1,5 +1,5 @@
 import {get, set} from 'idb-keyval';
-import {epubSchema, readingLocationSchema} from './schemas';
+import {epubSchema} from './schemas';
 
 async function readCachedEpub(id: string) {
   try {
@@ -33,26 +33,4 @@ export async function loadEpub(id: string, signal: AbortSignal) {
   const cached = await readCachedEpub(id);
   signal.throwIfAborted();
   return cached ?? downloadEpub(id, signal);
-}
-
-export function getReadingLocation(id: string) {
-  if (typeof window === 'undefined') return 0;
-
-  try {
-    const location = readingLocationSchema.safeParse(window.localStorage.getItem(`book-${id}-loc`));
-    return location.data ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function saveReadingLocation(id: string, location: string) {
-  const parsed = readingLocationSchema.safeParse(location);
-  if (!parsed.success) return;
-
-  try {
-    window.localStorage.setItem(`book-${id}-loc`, parsed.data);
-  } catch {
-    // The reader keeps the current position in memory if storage is unavailable.
-  }
 }

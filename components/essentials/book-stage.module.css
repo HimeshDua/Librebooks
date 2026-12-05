@@ -35,6 +35,18 @@
   margin-inline: auto;
 }
 
+/* Keep the illustrated paper, ink and binding independent of the surrounding UI. */
+:global(.dark) .stage {
+  --primary: #ac1454;
+  --paper: #f1e7d9;
+  --muted: #e6daca;
+  --muted-foreground: #66514b;
+  --paper-ink: #30232a;
+  --page-edge: #c9bdb3;
+  --page-fold: #aa9b95;
+  --foil: #fff1d6;
+}
+
 .scene {
   position: relative;
   grid-area: 1 / 1;
@@ -394,7 +406,7 @@
   height: var(--scene-height);
   cursor: pointer;
   background: transparent;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-xl);
 }
 .stage[data-open='true'] .toggle {
   inset-inline: 3%;

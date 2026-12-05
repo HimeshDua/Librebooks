@@ -1,7 +1,7 @@
 import '../readermode.css';
 import {ThemeProvider} from 'next-themes';
 import NextTopLoader from 'nextjs-toploader';
-import {Toaster} from 'sonner';
+import {Toaster} from '@/components/ui/sonner';
 import type {Metadata} from 'next';
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default function Layout({children}: {children: React.ReactNode}) {
       <NextTopLoader showSpinner={false} />
       <div className="container max-w-screen mx-auto w-full">
         {children}
-        <Toaster theme="system" mobileOffset={60} />
+        <Toaster />
       </div>
     </ThemeProvider>
   );

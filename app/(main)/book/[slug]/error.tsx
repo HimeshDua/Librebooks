@@ -1,14 +1,17 @@
 'use client';
 
-import {Pip} from '@/components/pip';
+import {StatusLink, StatusPage} from '@/components/status-page';
 import {Button} from '@/components/ui/button';
 
 export default function BookError({reset}: {reset: () => void}) {
   return (
-    <section className="mx-auto space-y-4 py-12 text-center">
-      <Pip />
-      <h1 className="text-xl font-semibold">Couldn’t load this book</h1>
-      <Button onClick={reset}>Try again</Button>
-    </section>
+    <StatusPage
+      label="Book details"
+      title="We couldn’t load this book"
+      description="Try opening it again, or browse the library while we’re having trouble."
+    >
+      <Button className="h-11 px-5" onClick={reset}>Try again</Button>
+      <StatusLink href="/library" secondary>Browse the library</StatusLink>
+    </StatusPage>
   );
 }

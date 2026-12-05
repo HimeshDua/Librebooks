@@ -3,7 +3,7 @@
   .outline {
     --edge: color-mix(in srgb, var(--foreground) 21%, transparent);
     --action-shadow: 0 0 0 0 transparent;
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: 999px;
     color: var(--foreground);
     box-shadow: var(--action-shadow);
     background-color: transparent;
@@ -36,7 +36,7 @@
       inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent),
       0 0 0 1px var(--edge),
       0 1px 2px rgb(0 0 0 / 12%);
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: 999px;
     color: var(--primary-foreground);
     box-shadow: var(--action-shadow);
     background-color: var(--fill);
@@ -49,7 +49,9 @@
   }
 
   :global(.dark) .primary {
-    --fill: var(--primary);
+    --fill: #b41459;
+    --edge: #d34a83;
+    --primary-foreground: white;
   }
 
   .primary:hover {

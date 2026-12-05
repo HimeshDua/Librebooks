@@ -1,17 +1,15 @@
-import Link from 'next/link';
-import {Pip} from '@/components/pip';
-import {Button} from '@/components/ui/button';
+import {StatusLink, StatusPage} from '@/components/status-page';
 
-export default function BookUnavailable() {
+export default function BookUnavailable({fullScreen = false}: {fullScreen?: boolean}) {
   return (
-    <section className="mx-auto flex min-h-[80svh] max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-      <Pip size={144} />
-      <h1 className="text-2xl font-bold">Book unavailable</h1>
-      <p className="text-muted-foreground">We couldn’t find this book. Try searching by title or author.</p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button nativeButton={false} render={<Link href="/library">Explore the library</Link>} />
-        <Button nativeButton={false} variant="outline" render={<Link href="/">Return home</Link>} />
-      </div>
-    </section>
+    <StatusPage
+      fullScreen={fullScreen}
+      label="Book unavailable"
+      title="We couldn’t find this edition"
+      description="Try searching the library by title or author. Another edition may be available."
+    >
+      <StatusLink href="/library">Find a book</StatusLink>
+      <StatusLink href="/" secondary>Back home</StatusLink>
+    </StatusPage>
   );
 }

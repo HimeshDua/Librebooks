@@ -1,4 +1,5 @@
 import type {Metadata, Viewport} from 'next';
+import {OfflineRegistration} from '@/components/providers/offline-registration';
 import {QueryProvider} from '@/components/providers/query-provider';
 import {Inter} from 'next/font/google';
 import {siteDescription, siteName, siteOrigin} from '@/lib/seo/site';
@@ -35,6 +36,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased">
+        <OfflineRegistration />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

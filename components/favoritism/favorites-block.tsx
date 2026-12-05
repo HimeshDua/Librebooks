@@ -7,6 +7,7 @@ import {Card, CardContent} from '../ui/card';
 import {useFavoriteBooks} from '@/lib/library/books/favorites/queries';
 import {useFavoritesUserId} from '@/components/auth/favorites-auth-provider';
 import FavoritesBlockSkeleton from '../skeletons/favorites-block';
+import {StatusLink, StatusPage} from '@/components/status-page';
 import {Pip} from '@/components/pip';
 
 export default function FavoritesBlock({userId: serverUserId}: {userId: string | null}) {
@@ -16,29 +17,29 @@ export default function FavoritesBlock({userId: serverUserId}: {userId: string |
 
   if (favorites.isError && !favorites.data) {
     return (
-      <div className="flex flex-col items-center justify-center h-[80vh] w-full text-center px-6">
-        <Pip />
-        <h1 className="sr-only">Your Favorites</h1>
-        <p role="alert" className="text-muted-foreground mb-4">Could not load your favorites.</p>
-        <Button onClick={() => favorites.refetch()}>Try again</Button>
-      </div>
+      <StatusPage
+        label="Favorites"
+        title="Your shelf couldn’t load"
+        description={<span role="alert">We couldn’t retrieve your saved books. Please try again.</span>}
+      >
+        <Button className="h-11 px-5" disabled={favorites.isFetching} onClick={() => favorites.refetch()}>
+          {favorites.isFetching ? 'Trying again…' : 'Try again'}
+        </Button>
+        <StatusLink href="/library" secondary>Browse the library</StatusLink>
+      </StatusPage>
     );
   }
 
   const books = favorites.data;
   if (!books?.length) {
     return (
-      <div className="flex flex-col items-center justify-center h-[80vh] w-full text-center px-6">
-        <Pip size={144} />
-
-        <h1 className="text-2xl font-bold">No Favorite Books Yet</h1>
-        <p className="text-muted-foreground mt-2 mb-4">Start exploring and add some favorites.</p>
-        <Button
-          nativeButton={false}
-          render={<Link href="/library">Browse Library</Link>}
-          className="px-6"
-        />
-      </div>
+      <StatusPage
+        label="Favorites"
+        title="Save your first book"
+        description="Tap the heart on a book to keep it here for later."
+      >
+        <StatusLink href="/library">Explore the library</StatusLink>
+      </StatusPage>
     );
   }
 

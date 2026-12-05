@@ -2,10 +2,13 @@
 
 import {BookLoading, Pip} from '@/components/pip';
 import {BrandLogo} from '@/components/brand-logo';
-import {useEffect, useState, useRef, useCallback} from 'react';
+import {StatusLink, StatusPage} from '@/components/status-page';
+import {useEffect, useState, useRef} from 'react';
+import {createPortal} from 'react-dom';
 import {ThemeToggleButton} from '../essentials/toggle-theme-button';
 import {useIsMobile} from '@/hooks/useIsMobile';
-import {downloadEpub, getReadingLocation, loadEpub, saveReadingLocation} from '@/lib/reader/reader-data';
+import {getReadingLocation, saveReadingLocation} from '@/lib/reader/progress';
+import {downloadEpub, loadEpub} from '@/lib/reader/reader-data';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {useRouter} from 'next/navigation';
 import {ReactReader, type IEpubViewProps} from 'react-reader';
@@ -18,7 +21,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
-  Home,
   Maximize2,
   Menu,
   Minimize2,
@@ -45,6 +47,7 @@ type Highlight = {
 
 export default function ReaderComponent({id}: {id: string}) {
   const queryClient = useQueryClient();
+  const [readerShell, setReaderShell] = useState<HTMLDivElement | null>(null);
   const bookKey = ['reader', 'epub', id] as const;
   const book = useQuery({
     queryKey: bookKey,
@@ -64,10 +67,11 @@ export default function ReaderComponent({id}: {id: string}) {
   const [showControls, setShowControls] = useState(true);
   const [showToc, setShowToc] = useState(false);
   const [toc, setToc] = useState<TocItem[]>([]);
-  const {theme} = useTheme();
+  const {resolvedTheme} = useTheme();
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const router = useRouter();
-  const highlightColor = theme === 'dark' ? 'oklch(0.66 0.21 354)' : 'oklch(0.59 0.22 1)';
+  const readerTheme = resolvedTheme === 'dark' ? 'readhanded-dark' : 'readhanded-light';
+  const highlightColor = resolvedTheme === 'dark' ? 'oklch(0.66 0.21 354)' : 'oklch(0.59 0.22 1)';
 
   const retryDownload = () => {
     void queryClient.fetchQuery({
@@ -125,23 +129,9 @@ export default function ReaderComponent({id}: {id: string}) {
     };
   }, []);
 
-  const handleLocationChange = useCallback(
-    (epubcfi: string) => {
-      setLocation(epubcfi);
-      saveReadingLocation(id, epubcfi);
-    },
-    [id]
-  );
-
   useEffect(() => {
-    if (rendition) {
-      rendition.themes.select(theme || 'dark');
-      const container = document.getElementById('reader-container');
-      if (container) {
-        container.style.backgroundColor = theme === 'light' ? '#FFFACC' : '#1C1D21';
-      }
-    }
-  }, [rendition, theme]);
+    rendition?.themes.select(readerTheme);
+  }, [rendition, readerTheme]);
 
   const adjustFontSize = (delta: number) => {
     const newSize = Math.min(160, Math.max(80, fontSize + delta));
@@ -192,25 +182,22 @@ export default function ReaderComponent({id}: {id: string}) {
 
   if (!book.data) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground">
-        <div className="text-center space-y-4">
-          <Pip />
-          <h1 className="text-2xl font-bold text-red-500">Failed to load book</h1>
-          <p className="text-muted-foreground">The book could not be loaded. Please try again.</p>
-          <Button onClick={handleBack} className="mt-4">
-            <HugeiconsIcon icon={Home} className="size-4 mr-2" />
-            Go Back
-          </Button>
-          <Button onClick={retryDownload} variant="outline" className="ml-2">
-            Try again
-          </Button>
-        </div>
-      </div>
+      <main>
+        <StatusPage
+          label="Reader"
+          title="Couldn’t load this book"
+          description="Check your connection, then try downloading the book again."
+          fullScreen
+        >
+          <Button onClick={retryDownload} className="h-11 px-5">Try again</Button>
+          <StatusLink href="/library" secondary>Browse the library</StatusLink>
+        </StatusPage>
+      </main>
     );
   }
 
   return (
-    <div className="relative flex flex-col h-screen pb-8 bg-background text-foreground transition-all overflow-hidden">
+    <div ref={setReaderShell} className="reader-shell relative flex flex-col h-screen pb-8 bg-background text-foreground transition-all overflow-hidden">
       {!isMobile && (
         <div className="fixed bottom-20 right-4 z-50">
           <Popover>
@@ -350,7 +337,7 @@ export default function ReaderComponent({id}: {id: string}) {
 
       <header
         className={cn(
-          'flex items-center justify-between px-4 py-3 z-50',
+          'flex items-center justify-between border-b border-border/50 bg-background/95 px-4 py-3 backdrop-blur-lg',
           'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
           showControls ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0',
           isMobile && 'translate-y-0 opacity-100'
@@ -427,7 +414,7 @@ export default function ReaderComponent({id}: {id: string}) {
             </Button>
           </div>
 
-          <ThemeToggleButton updateRenderKey={() => setRenderKey(prev => prev + 1)} />
+          <ThemeToggleButton />
 
           {/* Fullscreen Toggle */}
           <Button
@@ -491,7 +478,7 @@ export default function ReaderComponent({id}: {id: string}) {
 
       <div
         id="reader-container"
-        className="relative flex-1 overflow-hidden bg-[#FFFACC] dark:bg-[#1C1D21] transition-colors duration-300"
+        className="relative flex-1 overflow-hidden bg-[#FFFACC] dark:bg-[#1B1D1E] transition-colors duration-300"
       >
         {/* Navigation Buttons */}
         {!isMobile && (
@@ -540,26 +527,45 @@ export default function ReaderComponent({id}: {id: string}) {
           url={book.data}
           key={renderKey}
           location={location}
-          locationChanged={handleLocationChange}
+          locationChanged={setLocation}
           loadingView={
             <div className="absolute inset-0 grid place-items-center">
               <BookLoading>Opening your book…</BookLoading>
             </div>
           }
-          errorView={
-            <div className="absolute inset-0 grid place-content-center gap-4 text-center">
-              <Pip loading={book.isFetching} />
-              <p>{book.isError ? 'The download failed.' : 'The downloaded file could not be opened.'}</p>
-              <Button disabled={book.isFetching} onClick={retryDownload}>
-                {book.isFetching ? 'Downloading…' : 'Download again'}
-              </Button>
-            </div>
-          }
+          errorView={readerShell && createPortal(
+            // Keep recovery actions outside React Reader's swipe overlay and touch handlers.
+            <main
+              className="reader-failure absolute inset-0 overflow-y-auto bg-background"
+              onMouseDown={event => event.stopPropagation()}
+            >
+              <StatusPage
+                label="Reader"
+                title={book.isError ? 'Couldn’t download this book' : 'Couldn’t open this book'}
+                description="Download a fresh copy and try again."
+                fullScreen
+              >
+                <Button
+                  disabled={book.isFetching}
+                  onClick={retryDownload}
+                  className="h-11 px-5"
+                >
+                  {book.isFetching ? 'Downloading…' : 'Download again'}
+                </Button>
+                <StatusLink href="/library" secondary>Browse the library</StatusLink>
+              </StatusPage>
+            </main>,
+            readerShell
+          )}
           epubOptions={{
             allowPopups: true,
           }}
           getRendition={renditionProp => {
             setRendition(renditionProp);
+            // React Reader skips its callback when reopening at the same saved position.
+            renditionProp.on('locationChanged', ({start}: {start: string}) => {
+              saveReadingLocation(id, start);
+            });
 
             renditionProp.hooks.content.register((contents: ReturnType<Rendition['getContents']>) => {
               const document = contents.document;
@@ -578,12 +584,8 @@ export default function ReaderComponent({id}: {id: string}) {
               }
             });
 
-            renditionProp.themes.default('light');
-
-            renditionProp.themes.register('light', {
+            renditionProp.themes.default({
               body: {
-                background: '#fffacc',
-                color: '#1B1B1B',
                 height: '100%',
                 lineHeight: '1.8',
                 margin: '0',
@@ -601,28 +603,20 @@ export default function ReaderComponent({id}: {id: string}) {
               },
             });
 
-            renditionProp.themes.register('dark', {
-              body: {
-                background: '#1b1d1e',
-                color: '#D8D3C3',
-                height: '100%',
-                lineHeight: '1.8',
-                margin: '0',
-                padding: '2.5rem',
-                fontFamily: "'Georgia', 'Iowan Old Style', 'serif'",
-                textRendering: 'optimizeLegibility',
+            renditionProp.themes.register('readhanded-light', {
+              'body.readhanded-light': {
+                background: '#fffacc !important',
+                color: '#1b1b1b !important',
               },
-              'p, div, span': {
-                lineHeight: 'inherit',
-                color: 'inherit',
-              },
-              'a:hover, p:hover': {
-                color: 'inherit',
-                textDecoration: 'none',
+            });
+            renditionProp.themes.register('readhanded-dark', {
+              'body.readhanded-dark': {
+                background: '#1b1d1e !important',
+                color: '#d8d3c3 !important',
               },
             });
 
-            renditionProp.themes.select(theme || 'dark');
+            renditionProp.themes.select(readerTheme);
             renditionProp.themes.fontSize(`${fontSize}%`);
 
             const reactReaderContainer = document.querySelector<HTMLElement>(

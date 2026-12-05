@@ -82,10 +82,12 @@ export default function FeaturedShelf() {
       rail.style.removeProperty('--travel');
       panel.style.removeProperty('top');
     }
+    const compact = window.matchMedia('(max-width: 800px)');
+
     function measure() {
       const available =
         window.innerHeight - (document.getElementById('header')?.offsetHeight ?? 64);
-      if (reduced.matches || panel.offsetHeight > available - 16) {
+      if (compact.matches || reduced.matches || panel.offsetHeight > available - 16) {
         clear();
         return;
       }
@@ -269,7 +271,13 @@ export default function FeaturedShelf() {
               );
             })}
           </div>
-          <div className={s.positions} role="group" aria-label="Jump to a book">
+          <p className={s.swipeHint}>Swipe or tap a cover to preview a book</p>
+          <div
+            className={s.positions}
+            role="group"
+            aria-label="Jump to a book"
+            style={{ '--position': index, '--count': count } as CSSProperties}
+          >
             {openings.map((item, i) => (
               <button
                 key={item.slug}

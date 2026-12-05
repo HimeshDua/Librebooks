@@ -38,7 +38,7 @@ export function SearchForm({initialQuery = ''}: {initialQuery?: string}) {
           ref={inputRef}
           name="q"
           placeholder="Search books by title or author..."
-          className="pl-10 pr-10 rounded-full"
+          className="pl-10 pr-10"
           maxLength={MAX_SEARCH_LENGTH}
           value={value}
           onChange={e => setValue(e.target.value)}

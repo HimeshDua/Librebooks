@@ -8,7 +8,7 @@ export function LibrarySkeleton() {
   return (
     <div className="min-h-screen w-full py-6 sm:py-4 px-4 mx-auto">
       <div className="max-w-7xl mx-auto p-0">
-        <LibHeader />
+        <LibHeader loading />
 
         <div className="mb-8" aria-hidden="true">
           <SearchFormSkeleton />

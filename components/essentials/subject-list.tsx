@@ -20,12 +20,12 @@ export function SubjectWord({children}: {children: string}) {
 
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const rowOffset = () => Math.min(Number(word.dataset.column ?? 0), 5) * 3;
+      const rowOffset = () => Math.min(Number(word.dataset.column ?? 0), 5) * 1.5;
       const sync = (trigger: ScrollTrigger) => progress.set(trigger.progress);
       ScrollTrigger.create({
         trigger: word,
-        start: () => `clamp(top ${70 - rowOffset()}%)`,
-        end: () => `clamp(top ${50 - rowOffset()}%)`,
+        start: () => `clamp(top ${98 - rowOffset()}%)`,
+        end: () => `clamp(top ${80 - rowOffset()}%)`,
         onUpdate: sync,
         onRefresh: sync,
       });

@@ -1,27 +1,25 @@
-import {AccountHeader} from '@/components/auth/account-header';
-import {Card, CardContent, CardTitle} from '@/components/ui/card';
+import {StatusLink, StatusPage} from '@/components/status-page';
 
 export default async function ErrorPage({searchParams}: {
-  searchParams: Promise<{error?: string | string[]}>;
+  searchParams: Promise<{reason?: string | string[]}>;
 }) {
-  const {error: input} = await searchParams;
-  const error = typeof input === 'string' ? input : '';
+  const {reason} = await searchParams;
+  const invalidLink = reason === 'confirmation';
+
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <Card>
-          <AccountHeader>
-            <CardTitle className="text-2xl">
-              <h1>Something went wrong</h1>
-            </CardTitle>
-          </AccountHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {error ? `Error: ${error}` : 'An unspecified error occurred.'}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    <StatusPage
+      label="Account"
+      title={invalidLink ? 'This email link could not be used' : 'Couldn’t finish signing you in'}
+      description={
+        invalidLink
+          ? 'Open the newest link in your email. If you were resetting your password, you can request a new link.'
+          : 'Go back to log in and try again.'
+      }
+    >
+      <StatusLink href="/auth/login">Go to login</StatusLink>
+      {invalidLink && (
+        <StatusLink href="/auth/forgot-password" secondary>Reset password</StatusLink>
+      )}
+    </StatusPage>
   );
 }

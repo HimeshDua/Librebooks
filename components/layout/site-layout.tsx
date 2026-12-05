@@ -2,7 +2,7 @@ import Header from '@/components/nav/header';
 import Footer from '@/components/nav/footer';
 import {ThemeProvider} from 'next-themes';
 import NextTopLoader from 'nextjs-toploader';
-import {Toaster} from 'sonner';
+import {Toaster} from '@/components/ui/sonner';
 import {cn} from '@/lib/utils';
 
 export default function SiteLayout({children}: {children: React.ReactNode}) {
@@ -27,7 +27,7 @@ export default function SiteLayout({children}: {children: React.ReactNode}) {
         {children}
       </main>
 
-      <Toaster theme="system" mobileOffset={60} />
+      <Toaster />
       <Footer />
     </ThemeProvider>
   );

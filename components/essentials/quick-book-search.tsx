@@ -6,7 +6,7 @@ import {Search, X} from '@hugeicons/core-free-icons';
 import {HugeiconsIcon} from '@hugeicons/react';
 import {keepPreviousData, useQuery} from '@tanstack/react-query';
 import Link from 'next/link';
-import {useCallback, useEffect, useRef, useState, type KeyboardEvent} from 'react';
+import {useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactElement} from 'react';
 import {BookCover} from '@/components/book/book-cover';
 import {ALL_CATEGORIES, libraryHref, MAX_SEARCH_LENGTH, searchQuerySchema} from '@/lib/library/catalog/params';
 import {quickSearchOptions} from '@/lib/library/catalog/quick-search';
@@ -18,6 +18,7 @@ const placeholder = 'Search by title or author';
 const featured = openings.map(({slug, title, author, cover}) => ({slug, title, author, cover_url: cover}));
 
 function SearchResults({close}: {close: () => void}) {
+  const results = useRef<HTMLUListElement>(null);
   const allResults = useRef<HTMLAnchorElement>(null);
   const [value, setValue] = useState('');
   const query = searchQuerySchema.parse(value);
@@ -70,36 +71,43 @@ function SearchResults({close}: {close: () => void}) {
           autoComplete="off"
           maxLength={MAX_SEARCH_LENGTH}
           value={value}
-          onChange={event => setValue(event.target.value)}
+          onChange={event => {
+            results.current?.scrollTo({top: 0});
+            setValue(event.target.value);
+          }}
         />
         <Dialog.Close aria-label="Close search" className={s.close}>
+          <kbd aria-hidden="true">Esc</kbd>
           <HugeiconsIcon icon={X} size={18} aria-hidden="true" />
         </Dialog.Close>
       </div>
       <span id="quick-search-help" className="sr-only">Use the arrow keys to browse books. Enter searches the full library or opens the focused link.</span>
       <div className={s.results}>
         {!pending && !books.length && <Pip size={72} />}
-        <p role="status">{status}</p>
-        <ul inert={pending} aria-busy={pending}>
+        <p role="status" className={!books.length ? s.empty : undefined}>{status}</p>
+        <ul ref={results} inert={pending} aria-busy={pending}>
           {books.map(book => (
             <li key={book.slug}>
               <Link href={'/book/' + encodeURIComponent(book.slug)} prefetch={false} onNavigate={close}>
                 <BookCover src={book.cover_url} alt="" width={36} height={50} sizes="36px" />
                 <span><strong>{book.title}</strong><small>{book.author}</small></span>
-                <span aria-hidden="true">↗</span>
+                <span className={s.openHint} aria-hidden="true">↵</span>
               </Link>
             </li>
           ))}
         </ul>
       </div>
-      <Link ref={allResults} href={library} onNavigate={close} className={s.more}>
-        {query ? 'See all results in the library' : 'Browse the full library'} <span aria-hidden="true">→</span>
-      </Link>
+      <div className={s.footer}>
+        <span className={s.keys} aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <Link ref={allResults} href={library} onNavigate={close} className={s.more}>
+          {query ? 'See all results' : 'Browse the full library'} <span aria-hidden="true">→</span>
+        </Link>
+      </div>
     </form>
   );
 }
 
-export function QuickBookSearch() {
+export function QuickBookSearch({triggerButton}: {triggerButton?: ReactElement}) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const expand = useCallback((panel: HTMLDivElement | null) => {
@@ -130,13 +138,17 @@ export function QuickBookSearch() {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger ref={trigger} className={s.trigger}>
-        <HugeiconsIcon icon={Search} size={21} aria-hidden="true" />
-        {placeholder}
-      </Dialog.Trigger>
+      {triggerButton ? (
+        <Dialog.Trigger render={triggerButton} />
+      ) : (
+        <Dialog.Trigger ref={trigger} className={s.trigger}>
+          <HugeiconsIcon icon={Search} size={21} aria-hidden="true" />
+          {placeholder}
+        </Dialog.Trigger>
+      )}
       <Dialog.Portal>
         <Dialog.Backdrop className={s.backdrop} />
-        <Dialog.Popup ref={expand} className={s.panel} initialFocus>
+        <Dialog.Popup ref={triggerButton ? undefined : expand} className={s.panel} data-compact-trigger={triggerButton ? '' : undefined} initialFocus>
           <Dialog.Title className="sr-only">Find a book</Dialog.Title>
           <SearchResults close={() => setOpen(false)} />
         </Dialog.Popup>

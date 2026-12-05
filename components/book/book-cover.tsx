@@ -5,7 +5,8 @@ import Image, {type ImageProps} from 'next/image';
 import {blurDataUrl} from '@/data';
 import {BOOK_COVER_FALLBACK, getBookCoverSrc} from '@/lib/library/books/cover';
 
-type BookCoverProps = Pick<ImageProps, 'className' | 'loading' | 'preload'> & {
+type BookCoverProps = Pick<ImageProps, 'className' | 'loading' | 'preload' | 'onLoad'> & {
+  blurPlaceholder?: boolean;
   src?: string | null;
   alt?: string;
   sizes: string;
@@ -14,11 +15,13 @@ type BookCoverProps = Pick<ImageProps, 'className' | 'loading' | 'preload'> & {
   | {fill?: false; width: number; height: number}
 );
 
-export function BookCover({src, alt = '', ...props}: BookCoverProps) {
+export function BookCover({src, alt = '', blurPlaceholder = true, ...props}: BookCoverProps) {
   const cover = getBookCoverSrc(src);
   const [failedCover, setFailedCover] = useState<string>();
   const imageSrc = failedCover === cover ? BOOK_COVER_FALLBACK : cover;
   const isFallback = imageSrc === BOOK_COVER_FALLBACK;
+
+  const blur = blurPlaceholder && !isFallback;
 
   return (
     <Image
@@ -26,8 +29,8 @@ export function BookCover({src, alt = '', ...props}: BookCoverProps) {
       key={imageSrc}
       src={imageSrc}
       alt={isFallback ? '' : alt}
-      placeholder={isFallback ? 'empty' : 'blur'}
-      blurDataURL={isFallback ? undefined : blurDataUrl}
+      placeholder={blur ? 'blur' : 'empty'}
+      blurDataURL={blur ? blurDataUrl : undefined}
       onError={isFallback ? undefined : () => setFailedCover(cover)}
     />
   );

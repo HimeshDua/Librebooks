@@ -47,7 +47,7 @@ function SelectBookCategory({
       >
         <SelectTrigger
           aria-label="Filter by category"
-          className="w-full sm:w-70 backdrop-blur-md bg-white/10"
+          className="w-full rounded-full sm:w-70 bg-background"
         >
           <SelectValue
             placeholder={

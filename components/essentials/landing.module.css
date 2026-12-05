@@ -3,7 +3,6 @@
   width: min(100%, 80rem);
   margin-inline: auto;
   padding: 0 clamp(0.25rem, 2vw, 1.5rem) 0;
-  --control-radius: calc(var(--radius) - 2px);
   --link: color-mix(in oklab, var(--primary) 88%, var(--foreground));
   color: var(--foreground);
 }
@@ -34,8 +33,8 @@
   justify-content: center;
   gap: 0.5rem;
   height: 36px;
-  padding: 0 12px;
-  border-radius: var(--control-radius);
+  padding: 0 18px;
+  border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 550;
   line-height: 1.25rem;
@@ -58,13 +57,12 @@
   font-size: 0.9rem;
 }
 .subjects a:is(:focus-visible, :active) {
-  color: var(--link);
+  --engaged: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .subjects a:hover {
-    color: var(--link);
+    --engaged: 1;
   }
-
 }
 .subjects {
   scroll-margin-top: 4rem;
@@ -91,6 +89,7 @@
   padding: 0;
 }
 .subjects a {
+  color: color-mix(in oklch, var(--foreground), var(--link) calc(100% * var(--engaged, 0)));
   display: inline-flex;
   align-items: center;
   gap: 0.28em;
@@ -110,6 +109,23 @@
 .subjects [data-subject='Short stories'] { --hue: 58; }
 .phrase svg,
 .subjects a svg {
+  --rim: color-mix(in oklch, currentColor 88%, var(--foreground));
+  --shell: color-mix(in oklch, currentColor 18%, var(--background));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--shell) 85%, currentColor),
+    color-mix(in oklch, var(--shell) 42%, var(--background)) 25%,
+    var(--shell) 65%,
+    color-mix(in oklch, var(--shell) 82%, currentColor)
+  );
+  box-shadow:
+    inset 0 1px 0 1px rgb(255 255 255 / 48%),
+    inset 0 -2px 0 color-mix(in oklch, var(--rim) 38%, transparent),
+    0 0 0 1.5px var(--rim),
+    0 1.5px 0 1px var(--rim),
+    0 4px 5px rgb(0 0 0 / 14%);
+  box-sizing: border-box;
+  border-radius: 999px;
   flex: none;
   color: oklch(var(--ink-lightness, 0.48) 0.14 var(--hue, 255));
   stroke: currentColor;
@@ -118,10 +134,11 @@
   overflow: visible;
 }
 .subjects a svg {
-  width: max(26px, .82em);
-  height: max(26px, .82em);
-  fill: color-mix(in oklch, currentColor 16%, transparent);
-  stroke-width: 1.85;
+  width: max(33px, 1.05em);
+  height: max(25px, .78em);
+  padding: max(4px, .12em) 0;
+  fill: color-mix(in oklch, currentColor 10%, transparent);
+  stroke-width: 1.75;
 }
 .subjects li:nth-child(odd) svg {
   rotate: -5deg;
@@ -133,16 +150,17 @@
   .intro {
     grid-template-columns: 1fr;
     gap: 1.7rem;
-    padding-block: 2.4rem 1.8rem;
+    padding-block: 2rem;
   }
 }
 .phrase {
-  --space: 1.16em;
+  --pill-width: 1.32em;
+  --space: calc(var(--pill-width) + .16em);
   --start: 360ms;
   white-space: nowrap;
 }
 .bookmarkPhrase {
-  --space: .82em;
+  --pill-width: 1.2em;
   --start: 510ms;
 }
 .lastWord {
@@ -151,21 +169,20 @@
 }
 .phrase svg {
   display: inline-block;
-  height: .84em;
-  vertical-align: -.085em;
+  width: var(--pill-width);
+  height: .9em;
+  padding: .13em .19em;
+  vertical-align: -.11em;
   stroke-width: 1.8;
 }
 .phrase .miniBook {
   --paper: color-mix(in oklch, currentColor 12%, var(--background));
-  width: 1em;
   stroke-width: 1.15;
   rotate: -8deg;
 }
 .phrase .marker {
   --ribbon: oklch(0.83 0.14 77);
-  width: .62em;
-  rotate: 9deg;
-  margin-inline: .02em;
+  rotate: 6deg;
 }
 :global(.dark) .phrase .marker {
   --ribbon: oklch(0.41 0.09 52);
@@ -240,17 +257,22 @@
 
 @media (max-width: 800px) {
   .copy {
-    max-width: 34rem;
+    width: min(100%, 34rem);
+    justify-self: center;
   }
   .intro h1 {
     font-size: clamp(1.85rem, 8.7vw, 3.7rem);
   }
   .copy > p {
     margin-top: 1rem;
+    text-wrap: balance;
   }
   .actions {
     margin-top: 1.2rem;
     gap: 0.7rem;
+  }
+  .actions a {
+    min-height: 44px;
   }
   .intro > div:last-child {
     width: min(100%, 32rem);
@@ -258,21 +280,27 @@
   }
 }
 @media (max-width: 620px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0.625rem;
+  }
   .actions a {
-    font-size: 0.85rem;
-    padding-inline: 10px;
+    height: auto;
+    padding: 0.5rem 0.25rem;
+    text-align: center;
+    font-size: 0.875rem;
   }
 }
 @media (max-width: 360px) {
   .intro h1 {
     font-size: 8.55vw;
   }
-  .actions {
-    gap: 0.5rem;
-  }
   .actions a {
-    padding-inline: 6px;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
+  }
+  .actions a span {
+    display: none;
   }
 }
 .intro [data-book-stage] {
@@ -374,13 +402,13 @@
   }
 }
 .positions {
+  position: relative;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 0.35rem;
+  width: min(100%, calc(var(--count) * 44px));
+  margin: .35rem auto 0;
 }
 .positions button {
-  width: 32px;
+  flex: 1;
   height: 44px;
   display: grid;
   place-items: center;
@@ -388,23 +416,42 @@
 }
 .positions button::before {
   content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: color-mix(in srgb, var(--foreground) 30%, transparent);
 }
 .positions button[aria-current]::before {
-  width: 23px;
-  background: var(--link);
+  opacity: 0;
 }
 .positions button:hover::before {
   background: var(--link);
 }
+.positions::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: calc((var(--position) + .5) * 100% / var(--count));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 25px;
+  height: 17px;
+  border-radius: 999px;
+  background:
+    linear-gradient(white, white) center 6px / 9px 1.5px no-repeat,
+    linear-gradient(white, white) center 10px / 6px 1.5px no-repeat,
+    linear-gradient(160deg, var(--primary), var(--link));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    inset 0 -1px 0 rgb(0 0 0 / 16%),
+    0 1px 2px rgb(0 0 0 / 12%);
+}
 @media (prefers-reduced-motion: no-preference) {
+  .positions::after {
+    transition: left 320ms cubic-bezier(.22, .8, .25, 1);
+  }
   .positions button::before {
-    transition:
-      width 220ms ease,
-      background-color 160ms ease;
+    transition: opacity 180ms ease, background-color 160ms ease;
   }
 }
 .edition {
@@ -419,6 +466,7 @@
   min-width: 0;
 }
 .fan {
+  overflow-x: clip;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: grab;
@@ -620,8 +668,26 @@
     transparent 68%
   );
 }
+.swipeHint {
+  display: none;
+}
 @media (max-width: 800px) {
+  .track {
+    margin-bottom: 2rem;
+  }
+  .swipeHint {
+    display: block;
+    margin-top: 0.75rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+  }
+  .positions {
+    margin-top: 0;
+  }
   .discovery {
+    position: relative;
+    padding: 1.25rem 0 0;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.8rem;
   }
@@ -631,40 +697,68 @@
     width: 100%;
   }
 }
+@media (max-width: 540px) {
+  .catalog {
+    padding-inline: 0.25rem;
+  }
+  .discovery {
+    gap: 0.5rem;
+  }
+  .passage[inert] {
+    position: absolute;
+    inset-inline: 0;
+  }
+  .extract blockquote {
+    margin: 0.875rem 0;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .subjects {
+    padding-block: 2rem;
+  }
+  .subjects ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 25rem;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1rem, 4.5vw, 1.2rem);
+    letter-spacing: -0.025em;
+    text-align: left;
+  }
+  .subjects a {
+    width: 100%;
+    gap: 0.5rem;
+    line-height: 1.25;
+  }
+  .subjects li:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+@media (max-width: 350px) {
+  .subjects ul {
+    font-size: 0.9375rem;
+  }
+  .subjects a {
+    gap: 0.375rem;
+  }
+  .subjects a svg {
+    width: 28px;
+    height: 23px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .subjects a {
-    transition: color 140ms ease-out;
-  }
-  .subjects a:focus-visible {
-    --engaged: 1;
+    transition: color 220ms ease-out;
   }
   .subjects a:focus-visible .heart {
     animation: heartbeat 360ms ease-out;
   }
   @media (hover: hover) and (pointer: fine) {
-    .subjects a:hover {
-      --engaged: 1;
-    }
     .subjects a:hover .heart {
       animation: heartbeat 360ms ease-out;
     }
-  }
-  .subjects a svg {
-    --lift: var(--engaged, 0);
-    transform: translateY(calc(-0.09em * var(--lift))) scale(calc(1 + 0.04 * var(--lift)));
-    transition:
-      transform 220ms ease-out,
-      rotate 240ms ease-out;
-  }
-  .subjects li:nth-child(odd) svg {
-    rotate: calc(-5deg + 5deg * var(--lift));
-  }
-  .subjects li:nth-child(even) svg {
-    rotate: calc(5deg - 5deg * var(--lift));
-  }
-  .subjects a:active svg {
-    transform: translateY(calc(-0.09em * var(--lift))) scale(0.96);
-    transition-duration: 80ms;
   }
   .subjects svg path {
     transform-box: fill-box;
@@ -672,22 +766,49 @@
     transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .needle {
-    transform: rotate(calc(55deg * var(--lift)));
+    transform: rotate(calc(55deg * var(--engaged, 0)));
   }
   .lens {
-    transform: translate(calc(1.5px * var(--lift)), calc(-1px * var(--lift)));
+    transform: translate(calc(1.5px * var(--engaged, 0)), calc(-1px * var(--engaged, 0)));
   }
   .star,
   .spark {
-    transform: rotate(calc(90deg * var(--lift))) scale(calc(1 + 0.22 * var(--lift)));
+    transform: rotate(calc(90deg * var(--engaged, 0))) scale(calc(1 + 0.22 * var(--engaged, 0)));
   }
   .quill {
-    transform: translateX(calc(1px * var(--lift))) rotate(calc(-15deg * var(--lift)));
+    transform: translateX(calc(1px * var(--engaged, 0))) rotate(calc(-15deg * var(--engaged, 0)));
   }
   .lines {
-    transform: translateY(calc(-1px * var(--lift)));
+    transform: translateY(calc(-1px * var(--engaged, 0)));
   }
   @supports (animation-timeline: view()) {
+    .subjects nav > picture {
+      display: block;
+      overflow: clip;
+      animation: peek ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 21%;
+    }
+    .subjects nav > picture img {
+      transform-origin: 50% 90%;
+      animation: lookUp ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .subjects li {
+      view-timeline-name: --genre;
+    }
+    .subjects li:nth-child(even) {
+      --turn: 16deg;
+    }
+    .subjects a svg {
+      animation: turnIn ease-out both;
+      animation-timeline: --genre;
+      animation-range: entry 0% cover 18%;
+    }
+    .subjects a:focus-visible svg {
+      animation: none;
+    }
     .fan {
       view-timeline-name: --spread;
     }
@@ -715,6 +836,24 @@
       animation-name: drift;
     }
   }
+}
+@keyframes peek {
+  from { opacity: 0; clip-path: inset(0 0 24%); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+@keyframes lookUp {
+  from { transform: translateY(46%) rotate(-9deg); }
+  68% { transform: translateY(0) rotate(3deg); }
+  to { transform: none; }
+}
+@keyframes turnIn {
+  from {
+    opacity: 0;
+    transform: perspective(240px) rotateY(52deg) rotate(var(--turn, -16deg));
+    translate: 0 .14em;
+  }
+  65% { opacity: 1; }
+  to { transform: none; translate: 0 0; }
 }
 @keyframes spread {
   from {

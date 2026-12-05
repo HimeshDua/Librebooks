@@ -1,1 +1,5 @@
-export {default} from '@/components/book/unavailable';
+import BookUnavailable from '@/components/book/unavailable';
+
+export default function MissingBook() {
+  return <BookUnavailable />;
+}

@@ -17,7 +17,7 @@ export function PaginationControls({category, query, page, totalPages}: Paginati
   const previous = page > 1 ? makeUrl(page - 1) : null;
   const next = page < totalPages ? makeUrl(page + 1) : null;
   const controlClassName = cn(
-    'inline-flex h-9 items-center rounded-xl border border-border bg-background px-3 text-sm font-medium',
+    'inline-flex h-9 items-center rounded-full border border-border bg-background px-3 text-sm font-medium',
     'hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
     'disabled:opacity-50 disabled:hover:bg-background'
   );

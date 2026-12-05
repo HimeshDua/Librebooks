@@ -1,59 +1,74 @@
 'use client';
 
 import Link from 'next/link';
+import {useState} from 'react';
 import {BookCover} from '@/components/book/book-cover';
 import {HoverCard, HoverCardContent, HoverCardTrigger} from '@/components/ui/hover-card';
-import {Button} from '@/components/ui/button';
+import {StatusLink, StatusPage} from '@/components/status-page';
 import {LocalBook} from '@/types';
 import {useViewMode} from '@/store';
 import {cn} from '@/lib/utils';
-import {Pip} from '@/components/pip';
+import {layoutClasses} from './book-layout';
+import styles from './book-display.module.css';
 
 interface BookDisplayProps {
   books: LocalBook[];
   query: string;
 }
 
-const layoutClasses = {
-  COMPACT: 'space-y-2 w-full',
-  GRID: 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-6',
-};
 const gridCoverSizes = '(min-width: 1280px) 194px, (min-width: 768px) 230px, (min-width: 640px) 276px, calc(50vw - 40px)';
 
+function observeCovers(list: HTMLUListElement | null) {
+  if (!list || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver(entries => {
+    let order = 0;
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.12) continue;
+      const card = entry.target as HTMLElement;
+      card.style.setProperty('--delay', Math.min(order++, 5) * 65 + 'ms');
+      card.dataset.visible = 'true';
+      observer.unobserve(card);
+    }
+  }, {threshold: 0.12});
+
+  list.dataset.observing = 'true';
+  for (const card of list.children) observer.observe(card);
+  return () => {
+    observer.disconnect();
+    delete list.dataset.observing;
+  };
+}
+
 export function BookDisplay({books, query}: BookDisplayProps) {
+  // Only the first result set gets an entrance. Layout switches have their own transition.
+  const [initialBooks] = useState(books);
   const mode = useViewMode(m => m.mode);
   const isCompact = mode === 'COMPACT';
+  const initial = books === initialBooks;
 
   if (!books || books.length === 0) {
     return (
-      <div className="py-20 text-center">
-        <div className="max-w-md mx-auto">
-          <Pip />
-          <h3 className="text-lg font-semibold mb-2">No books found</h3>
-          <p className="text-sm text-muted-foreground">
-            {query
-              ? `No results for "${query}". Try different keywords or browse all books.`
-              : 'No books available at the moment. Please check back later.'}
-          </p>
-          {query && (
-            <Button
-              nativeButton={false}
-              render={
-                <Link prefetch href="/library">
-                  Browse All Books
-                </Link>
-              }
-              variant="outline"
-              className="mt-4"
-            />
-          )}
-        </div>
-      </div>
+      <StatusPage
+        compact
+        label="Library"
+        title="No matching books"
+        description={query
+          ? 'Try a shorter title, an author’s last name, or a different category.'
+          : 'Try a different category or browse the full library.'}
+      >
+        <StatusLink href="/library">Browse all books</StatusLink>
+      </StatusPage>
     );
   }
 
   return (
-    <ul role="list" className={cn('transition-all duration-200', layoutClasses[mode])}>
+    <ul
+      id="library-books"
+      ref={initial ? observeCovers : undefined}
+      role="list"
+      className={cn(layoutClasses[mode], initial && styles.books, isCompact && styles.compact)}
+    >
       {books.map((book, index) => (
         <li key={book.slug} className="min-w-0">
           <HoverCard>
@@ -62,7 +77,7 @@ export function BookDisplay({books, query}: BookDisplayProps) {
                 <Link
                   href={`/book/${book.slug}`}
                   className={cn(
-                    'group/card relative flex w-full rounded-lg duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    'group/card relative flex w-full rounded-lg transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     isCompact
                       ? 'items-center gap-4 border border-transparent px-2 py-1 hover:border-border hover:bg-muted/50'
                       : 'flex-col'
@@ -70,11 +85,14 @@ export function BookDisplay({books, query}: BookDisplayProps) {
                 >
                   <div
                     className={cn(
+                      styles.cover,
                       'relative bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50 rounded-lg',
                       isCompact ? 'w-12 h-16 rounded-md' : 'w-full aspect-3/4'
                     )}
                   >
                     <BookCover
+                      blurPlaceholder={false}
+                      onLoad={event => { event.currentTarget.dataset.ready = 'true'; }}
                       loading={index < 6 ? 'eager' : 'lazy'}
                       src={book.cover_url}
                       fill
@@ -85,7 +103,7 @@ export function BookDisplay({books, query}: BookDisplayProps) {
                       )}
                     />
                   </div>
-                  <div className={cn('flex flex-col min-w-0', isCompact ? 'flex-1' : 'p-3')}>
+                  <div className={cn(styles.caption, 'flex flex-col min-w-0', isCompact ? 'flex-1' : 'p-3')}>
                     <h3
                       className={cn(
                         'font-semibold leading-snug',

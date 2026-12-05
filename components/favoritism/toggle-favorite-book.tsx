@@ -12,7 +12,7 @@ import {
   useFavoriteIds,
 } from '@/lib/library/books/favorites/queries';
 import {HugeiconsIcon} from '@hugeicons/react';
-import {Heart, HeartOff} from '@hugeicons/core-free-icons';
+import {Heart} from '@hugeicons/core-free-icons';
 import {useFavoritesUserId} from '@/components/auth/favorites-auth-provider';
 
 type Props = {
@@ -22,7 +22,6 @@ type Props = {
   title?: string;
   disabled?: boolean;
   minimal?: boolean;
-  iconSize?: 'default' | 'sm' | 'icon';
   variant?: 'link' | 'destructive' | 'default' | 'outline' | 'secondary' | 'ghost';
   className?: string;
   containerClassName?: string;
@@ -42,7 +41,6 @@ function ToggleFavoriteBook({
   disabled = false,
   title,
   minimal,
-  iconSize = 'default',
   variant = 'destructive',
   className,
   containerClassName,
@@ -111,8 +109,16 @@ function ToggleFavoriteBook({
     }
 
     toggleGuestFavorite(bookId);
-    toast.info('Log in to save favorites across devices', {
-      description: 'Your current favorites are stored locally',
+    const id = `guest-favorite-${bookId}`;
+    if (isFavorite) {
+      toast('Removed from favorites', {id, icon: <HugeiconsIcon icon={Heart} aria-hidden="true" />});
+      return;
+    }
+    toast('Added to favorites', {
+      duration: 6000,
+      id,
+      icon: <HugeiconsIcon icon={Heart} className="fill-current text-primary" aria-hidden="true" />,
+      description: 'Saved on this device.',
       action: {
         label: 'Log in',
         onClick: () => {
@@ -122,78 +128,30 @@ function ToggleFavoriteBook({
     });
   };
 
-  if (minimal) {
-    const bookActionLabel = favorites.hasError
-      ? actionLabel
-      : isFavorite
-        ? `Remove ${bookTitle} from favorites`
-        : `Add ${bookTitle} to favorites`;
-
-    return (
-      <Button
-        title={!favorites.hasError && title ? title : actionLabel}
-        disabled={isDisabled}
-        className={cn(
-          'transition-all duration-200',
-          'absolute top-2 right-2 z-30',
-          isDisabled && 'opacity-70 cursor-not-allowed',
-          containerClassName,
-          className
-        )}
-        variant={variant}
-        size="icon"
-        onClick={handleToggleFavorite}
-        aria-label={bookActionLabel}
-      >
-        {isToggling ? (
-          <div className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-        ) : isFavorite ? (
-          <HugeiconsIcon icon={Heart} className="size-4 fill-red-500" />
-        ) : (
-          <HugeiconsIcon icon={Heart} className="size-4" />
-        )}
-      </Button>
-    );
-  }
-
   return (
     <Button
       title={!favorites.hasError && title ? title : actionLabel}
       disabled={isDisabled}
+      variant={variant}
+      size="icon"
+      aria-label={favorites.hasError ? actionLabel : `Favorite ${bookTitle}`}
+      aria-pressed={favorites.hasError ? undefined : isFavorite}
+      aria-busy={isToggling}
+      onClick={handleToggleFavorite}
       className={cn(
-        'flex-1 md:w-auto py-4 flex items-center justify-center gap-2 rounded-md border-current/15 shadow-xs transition-all duration-200',
-        isDisabled && 'opacity-70 cursor-not-allowed',
-        isToggling && 'relative overflow-hidden',
+        minimal && 'absolute top-2 right-2 z-30',
+        containerClassName,
         className
       )}
-      variant={variant}
-      size={iconSize}
-      aria-label={actionLabel}
-      onClick={handleToggleFavorite}
     >
       {isToggling ? (
-        <>
-          <div className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-          <span className="hidden md:inline">
-            {(mutation.variables?.favorite ?? isFavorite) ? 'Adding...' : 'Removing...'}
-          </span>
-        </>
+        <span className="size-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
       ) : (
-        <>
-          {isFavorite ? (
-            <>
-              <HugeiconsIcon icon={HeartOff} className="size-4" />
-              <span className="hidden md:inline">Remove from Favorites</span>
-            </>
-          ) : (
-            <>
-              <HugeiconsIcon icon={Heart} className="size-4" />
-              <span className="hidden md:inline">
-                {favorites.hasError ? 'Retry loading favorites' : 'Add to Favorites'}
-              </span>
-            </>
-          )}
-        </>
+        <HugeiconsIcon
+          icon={Heart}
+          aria-hidden="true"
+          className={cn('size-4', isFavorite && 'fill-current text-primary')}
+        />
       )}
     </Button>
   );

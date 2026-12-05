@@ -1,6 +1,7 @@
 'use client';
 
 import {AccountHeader} from '@/components/auth/account-header';
+import {StatusLink, StatusPage} from '@/components/status-page';
 import {useMutation} from '@tanstack/react-query';
 import {emailSchema} from '@/lib/auth/schema';
 import {cn} from '@/lib/utils';
@@ -35,24 +36,24 @@ export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWi
   }, [mutation.isSuccess]);
 
   return (
-    <div className={cn('flex flex-col gap-6', className)} {...props}>
+    <div
+      className={cn(
+        !mutation.isSuccess && 'flex min-h-svh w-full items-center justify-center p-6 md:p-10',
+        className
+      )}
+      {...props}
+    >
       {mutation.isSuccess ? (
-        <Card>
-          <AccountHeader>
-            <CardTitle className="text-2xl">
-              <h1 ref={successHeading} tabIndex={-1}>Check your email</h1>
-            </CardTitle>
-            <CardDescription>Password reset instructions sent</CardDescription>
-          </AccountHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              If you registered using your email and password, you will receive a password reset
-              email.
-            </p>
-          </CardContent>
-        </Card>
+        <StatusPage
+          label="Password reset"
+          title="Check your email"
+          description="If there is an account for that address, you’ll receive a link to reset your password."
+          headingRef={successHeading}
+        >
+          <StatusLink href="/auth/login">Go to login</StatusLink>
+        </StatusPage>
       ) : (
-        <Card>
+        <Card className="w-full max-w-sm">
           <AccountHeader>
             <CardTitle className="text-2xl"><h1>Reset your password</h1></CardTitle>
             <CardDescription>

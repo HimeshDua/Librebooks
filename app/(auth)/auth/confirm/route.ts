@@ -12,9 +12,9 @@ const confirmation = z.object({
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const input = confirmation.safeParse(Object.fromEntries(params));
-  if (!input.success) redirect('/auth/error?error=Invalid%20confirmation%20link');
+  if (!input.success) redirect('/auth/error?reason=confirmation');
   const supabase = await createClient();
   const {error} = await supabase.auth.verifyOtp(input.data);
-  if (error) redirect(`/auth/error?${new URLSearchParams({error: error.message})}`);
+  if (error) redirect('/auth/error?reason=confirmation');
   redirect(redirectPath(params.get('next')));
 }

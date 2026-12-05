@@ -1,0 +1,71 @@
+.books {
+  --rise: 24px;
+  --tilt: -14deg;
+}
+
+.compact {
+  --rise: 8px;
+  --tilt: -6deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the reserved book shape visible while the real image decodes. */
+  .books .cover {
+    background: color-mix(in srgb, var(--primary) 5%, var(--background));
+  }
+
+  /* A missed load event or delayed hydration must never leave a blank cover. */
+  @media (scripting: enabled) {
+    .books:not([data-observing], [data-switched]) .cover img,
+    .books[data-observing]:not([data-switched]) li[data-visible] img:not([data-ready]) {
+      animation: uncover 180ms ease-out 1200ms backwards;
+    }
+  }
+
+  .books[data-observing]:not([data-switched]) li:not([data-visible]) .cover img {
+    opacity: 0;
+  }
+
+  .books[data-observing]:not([data-switched]) li[data-visible] .cover:has(img[data-ready]) {
+    transform-origin: 15% 85%;
+    animation: shelve 720ms cubic-bezier(.22,.7,.2,1) var(--delay, 0ms) backwards;
+  }
+
+  .books[data-observing]:not([data-switched]) li[data-visible] .caption {
+    animation: caption 460ms ease-out var(--delay, 0ms) backwards;
+  }
+
+  .books[data-observing]:not([data-switched]) li:focus-within .cover img,
+  .books[data-observing]:not([data-switched]) li:focus-within .cover,
+  .books[data-observing]:not([data-switched]) li:focus-within .caption {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+@keyframes shelve {
+  from {
+    opacity: 0;
+    transform: perspective(720px) translateY(var(--rise)) rotateY(var(--tilt)) scale(.94);
+    filter: blur(8px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    transform: perspective(720px) translateY(0) rotateY(0) scale(1);
+  }
+}
+
+@keyframes caption {
+  from {
+    opacity: .4;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes uncover {
+  from { opacity: 0; }
+}

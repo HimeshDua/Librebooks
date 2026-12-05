@@ -49,7 +49,7 @@ export default function SuggestedBookSection({currentBookId, languages, userId: 
         {books.map((book, index) => (
           <li
             key={book.id}
-            className="group relative min-h-24 h-full w-full min-w-12 opacity-0 fade-in"
+            className="group relative min-h-24 h-full w-full min-w-12 fade-in"
             style={{'--i': index} as React.CSSProperties}
           >
             <Link
