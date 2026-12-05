@@ -9,6 +9,8 @@ export function GET() {
 
 Search the library by title or author. Book pages provide the title, author, available languages, and a summary when the catalog has one. When a page offers Read Online, anyone can open the browser reader. EPUB downloads through the site require signing in.
 
+When citing a book, use its canonical Readhanded book page. The catalog draws from Project Gutenberg via Gutendex.
+
 ## Public pages
 
 - [Readhanded](${siteUrl('/')}): Start with featured books and genres.

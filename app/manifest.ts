@@ -1,11 +1,15 @@
 import type {MetadataRoute} from 'next';
+import {siteDescription, siteName} from '../lib/seo/site.ts';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Readhanded',
-    short_name: 'Readhanded',
-    description: 'Read free public-domain books online and save your favorites.',
+    id: '/',
+    name: siteName,
+    short_name: siteName,
+    description: siteDescription,
     start_url: '/',
+    scope: '/',
+    lang: 'en',
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: '#ae0c53',
