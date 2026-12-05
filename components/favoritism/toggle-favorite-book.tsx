@@ -161,7 +161,7 @@ function ToggleFavoriteBook({
       title={!favorites.hasError && title ? title : actionLabel}
       disabled={isDisabled}
       className={cn(
-        'flex-1 md:w-auto py-4 flex items-center justify-center gap-2 transition-all duration-200',
+        'flex-1 md:w-auto py-4 flex items-center justify-center gap-2 rounded-md border-current/15 shadow-xs transition-all duration-200',
         isDisabled && 'opacity-70 cursor-not-allowed',
         isToggling && 'relative overflow-hidden',
         className

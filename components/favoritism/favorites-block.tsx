@@ -36,7 +36,7 @@ export default function FavoritesBlock({userId: serverUserId}: {userId: string |
         <Button
           nativeButton={false}
           render={<Link href="/library">Browse Library</Link>}
-          className="rounded-full px-6"
+          className="px-6"
         />
       </div>
     );

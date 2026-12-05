@@ -54,7 +54,7 @@ export function UserBookActions({userId, book}: {userId: string | null; book: Pi
           {userId ? (
             <Button
               className={cn(
-                'flex-1 md:w-auto py-4 cursor-pointer bg-secondary transition-all duration-200',
+                'flex-1 md:w-auto py-4 cursor-pointer transition-all duration-200',
                 isRedirecting === 'download' && 'opacity-70 cursor-not-allowed'
               )}
               variant="outline"
@@ -91,7 +91,7 @@ export function UserBookActions({userId, book}: {userId: string | null; book: Pi
                 </div>
               }
               triggerClassName={cn(
-                'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
+                'border border-foreground/18 bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
                 'w-full md:w-auto py-4',
                 'cursor-pointer transition-all duration-200',
                 isRedirecting === 'auth' && 'opacity-70 cursor-not-allowed'

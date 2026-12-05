@@ -1,3 +1,4 @@
+import buttonStyles from '@/components/ui/button.module.css';
 import Link from 'next/link';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
@@ -91,7 +92,7 @@ export default function ReaderSample({ index }: { index: number }) {
       </span>
       <div className={s.readActions}>
         <Link
-          className={s.read}
+          className={`${s.read} ${buttonStyles.primary}`}
           href={'/read/' + book.readerId}
           aria-label={'Read book, ' + book.title}
         >

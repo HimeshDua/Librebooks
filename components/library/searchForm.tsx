@@ -60,7 +60,7 @@ export function SearchForm({initialQuery = ''}: {initialQuery?: string}) {
         )}
       </div>
 
-      <Button type="submit" className="rounded-full px-6">
+      <Button type="submit" className="px-6">
         Search
       </Button>
     </form>

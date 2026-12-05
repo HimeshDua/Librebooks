@@ -43,14 +43,6 @@
   font-weight: 550;
   line-height: 1.25rem;
   cursor: pointer;
-  background: var(--background);
-  box-shadow:
-    0 0 0 1px var(--control-line),
-    var(--control-shadow);
-}
-.actions a:not(.primary):hover {
-  background: var(--accent);
-  color: var(--accent-foreground);
 }
 .catalog :is(a, input, button):focus-visible {
   outline: 2px solid var(--ring);
@@ -227,32 +219,7 @@
   height: 40px;
   padding-inline: 16px;
 }
-.read,
-.actions .primary,
-:global(body):has(.catalog) :global(#header) :global(a[href='/auth/sign-up']) {
-  --fill: color-mix(in oklab, var(--primary) 85%, black);
-  --edge: color-mix(in oklab, var(--primary) 68%, black);
-  border: 0;
-  border-radius: calc(var(--radius) - 2px);
-  color: var(--primary-foreground);
-  background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--fill) 91%, white),
-      var(--fill) 80%
-    )
-    var(--fill);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent),
-    0 0 0 1px var(--edge),
-    0 1px 2px rgb(0 0 0 / 12%);
-}
-.read:hover,
-.actions .primary:hover,
-:global(body):has(.catalog) :global(#header) :global(a[href='/auth/sign-up']:hover) {
-  background-image: none;
-}
-.subjects a:active svg,
-.actions a:active {
+.subjects a:active svg {
   box-shadow:
     inset 0 1px 3px rgb(0 0 0 / 15%),
     0 0 0 1px var(--edge, var(--control-line));

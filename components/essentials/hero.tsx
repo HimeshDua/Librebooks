@@ -1,3 +1,4 @@
+import buttonStyles from '@/components/ui/button.module.css';
 import {Fragment} from 'react';
 import reveal from './subject-list.module.css';
 import {SubjectList, SubjectWord} from './subject-list';
@@ -61,7 +62,7 @@ export default function CatalogHome() {
             off.
           </p>
           <div className={s.actions}>
-            <Link href="/library" className={s.primary}>
+            <Link href="/library" className={buttonStyles.primary}>
               Explore the library <span aria-hidden="true">→</span>
             </Link>
           </div>

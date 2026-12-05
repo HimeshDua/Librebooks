@@ -18,7 +18,7 @@ export default async function BookPage({params}: Props) {
   const userId = user?.id ?? null;
 
   return (
-    <div className="max-w-6xl min-h-[85vh] flex flex-col w-full gap-y-8 px-4 mx-auto">
+    <div className="max-w-6xl min-h-[85vh] flex flex-col w-full gap-y-8 px-4 pb-12 md:pb-20 mx-auto">
       <DetailedBookSection book={book} userId={userId} />
       <SuggestedBookSection currentBookId={book.id} languages={book.languages} userId={userId} />
     </div>

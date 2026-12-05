@@ -45,7 +45,7 @@ export function UserBar({user}: {user: CurrentUser | null}) {
             Sign Up
           </Link>
         }
-        className="rounded-full font-semibold"
+        className="font-semibold"
       />
     </div>
   );
