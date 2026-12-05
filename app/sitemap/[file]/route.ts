@@ -11,7 +11,7 @@ export async function GET(_request: Request, {params}: {params: Promise<{file: s
     return new Response('Unknown sitemap', {status: 404});
   }
   const books = await sitemapBooks(shard);
-  const paths = shard === 0 ? ['/', '/library', '/about'] : [];
+  const paths = shard === 0 ? ['/', '/library'] : [];
   for (const book of books) paths.push('/book/' + encodeURIComponent(book.slug));
   return sitemapResponse('pages', paths.map(siteUrl));
 }

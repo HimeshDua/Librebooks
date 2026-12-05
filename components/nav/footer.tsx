@@ -14,7 +14,6 @@ export default function Footer() {
           <nav aria-label="Footer">
             <Link href="/library">Browse</Link>
             <Link href="/book/favorites">Favorites</Link>
-            <Link href="/about">About</Link>
           </nav>
           <a className={s.ribbon} href="#main-content" aria-label="Back to top" title="Back to top">
             <svg

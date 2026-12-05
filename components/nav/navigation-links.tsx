@@ -33,7 +33,6 @@ export function NavigationLinks({onNavigate}: {onNavigate?: () => void}) {
           Continue reading
         </Link>
       )}
-      {drawer && <Link href="/about" onNavigate={onNavigate} aria-current={path === '/about' ? 'page' : undefined}>About</Link>}
     </nav>
   );
 }

@@ -15,7 +15,6 @@ When citing a book, use its canonical Readhanded book page. The catalog draws fr
 
 - [Readhanded](${siteUrl('/')}): Start with featured books and genres.
 - [Library](${siteUrl('/library')}): Browse or search the catalog.
-- [About](${siteUrl('/about')}): Learn about Readhanded.
 - [Sitemap](${siteUrl('/sitemap.xml')}): Find canonical URLs for individual book pages.
 `;
 
