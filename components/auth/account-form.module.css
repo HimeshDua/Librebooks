@@ -1,0 +1,87 @@
+.page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100svh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.desk {
+  background: #ffdec9 url('/pip/reading-room.webp') center / cover;
+}
+
+.desk picture {
+  display: none;
+}
+
+:global(.dark) .desk {
+  filter: brightness(0.84) saturate(0.91);
+}
+
+.panel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.body {
+  align-self: center;
+  width: min(100%, 476px);
+  margin-inline: auto;
+  padding: 32px 36px 96px;
+}
+
+.body h1 {
+  text-align: center;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -0.052em;
+}
+
+.body input {
+  height: 44px;
+}
+
+.body a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.body a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .desk {
+    position: relative;
+    height: min(33vw, 180px);
+    background-image: url('/pip/desk.webp');
+    background-size: 100% 100%;
+  }
+  .desk picture {
+    display: block;
+  }
+  .desk img {
+    position: absolute;
+    bottom: 2%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    height: 91%;
+  }
+  .body {
+    align-self: start;
+    padding: 16px 24px 36px;
+  }
+  .body h1 {
+    font-size: 27px;
+  }
+  .body input {
+    font-size: 16px;
+  }
+}
