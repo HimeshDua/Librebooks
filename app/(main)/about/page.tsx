@@ -1,3 +1,4 @@
+import {Pip} from '@/components/pip';
 import Image from 'next/image';
 import Link from 'next/link';
 import {Button} from '@/components/ui/button';
@@ -17,12 +18,13 @@ export default async function page() {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-20 mx-auto">
       <div className="max-w-4xl w-full text-center space-y-8">
+        <Pip size={128} />
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
           About <span className="text-primary">Readhanded</span>
         </h1>
 
         <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-          Readhanded helps you discover and read public-domain books without distractions.
+          Readhanded helps you discover and read public-domain books without distractions. Meet Pip, the little bookmark who turns the pages while your book opens.
         </p>
 
         <div className="relative w-full aspect-[1200/630] rounded-2xl overflow-hidden shadow-md">

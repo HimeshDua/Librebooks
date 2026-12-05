@@ -1,5 +1,6 @@
 'use client';
 
+import {BookLoading, Pip} from '@/components/pip';
 import {BrandLogo} from '@/components/brand-logo';
 import {useEffect, useState, useRef, useCallback} from 'react';
 import {ThemeToggleButton} from '../essentials/toggle-theme-button';
@@ -193,7 +194,7 @@ export default function ReaderComponent({id}: {id: string}) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground">
         <div className="text-center space-y-4">
-          <div className="text-6xl">📚</div>
+          <Pip />
           <h1 className="text-2xl font-bold text-red-500">Failed to load book</h1>
           <p className="text-muted-foreground">The book could not be loaded. Please try again.</p>
           <Button onClick={handleBack} className="mt-4">
@@ -297,12 +298,7 @@ export default function ReaderComponent({id}: {id: string}) {
                     </ul>
                   ) : (
                     <div className="py-8 text-center space-y-4">
-                      <div className="mx-auto w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center">
-                        <HugeiconsIcon
-                          icon={Bookmark}
-                          className="size-8 text-muted-foreground/60"
-                        />
-                      </div>
+                      <Pip size={84} />
                       <div>
                         <h5 className="font-medium mb-1">No highlights yet</h5>
                         <p className="text-sm text-muted-foreground max-w-xs mx-auto">
@@ -545,8 +541,14 @@ export default function ReaderComponent({id}: {id: string}) {
           key={renderKey}
           location={location}
           locationChanged={handleLocationChange}
+          loadingView={
+            <div className="absolute inset-0 grid place-items-center">
+              <BookLoading>Opening your book…</BookLoading>
+            </div>
+          }
           errorView={
             <div className="absolute inset-0 grid place-content-center gap-4 text-center">
+              <Pip loading={book.isFetching} />
               <p>{book.isError ? 'The download failed.' : 'The downloaded file could not be opened.'}</p>
               <Button disabled={book.isFetching} onClick={retryDownload}>
                 {book.isFetching ? 'Downloading…' : 'Download again'}

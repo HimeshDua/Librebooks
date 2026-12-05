@@ -59,6 +59,7 @@ export default function FeaturedShelf() {
   const fan = useRef<HTMLDivElement>(null);
   const motion = useRef({ position: 0, velocity: 0 });
 
+  const landscape = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const scroll = useRef<ScrollTrigger | null>(null);
 
@@ -66,6 +67,11 @@ export default function FeaturedShelf() {
 
   const scrollStep = useRef(0);
   useLayoutEffect(() => {
+    const art = landscape.current!;
+    const visibility = new IntersectionObserver(([entry]) => {
+      art.toggleAttribute('data-playing', entry.isIntersecting);
+    });
+    visibility.observe(art);
     const rail = track.current!;
     const panel = rail.firstElementChild as HTMLElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -106,6 +112,7 @@ export default function FeaturedShelf() {
     window.addEventListener('resize', measure);
     reduced.addEventListener('change', measure);
     return () => {
+      visibility.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', measure);
       reduced.removeEventListener('change', measure);
@@ -204,7 +211,7 @@ export default function FeaturedShelf() {
   return (
     <div className={s.track} ref={track}>
       <section className={s.discovery} aria-labelledby="collection-title">
-        <div className={s.landscape} aria-hidden="true">
+        <div ref={landscape} className={s.landscape} aria-hidden="true">
           {openings.map(({ scene }) => (
             <div key={scene} data-visible={scene === openings[index].scene}>
               <ReadingPlate subject={scene} />

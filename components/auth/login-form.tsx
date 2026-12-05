@@ -1,8 +1,9 @@
 'use client';
 
+import {AccountHeader} from '@/components/auth/account-header';
 import {useActionState} from 'react';
 import {useFormStatus} from 'react-dom';
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
+import {Card, CardContent, CardDescription, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Button} from '@/components/ui/button';
@@ -28,12 +29,12 @@ export default function LoginForm() {
   return (
     <div className="flex min-h-[90svh] items-center justify-center p-6">
       <Card className="w-full max-w-md">
-        <CardHeader>
+        <AccountHeader>
           <CardTitle className="text-2xl">
             <h1>Login</h1>
           </CardTitle>
           <CardDescription>Sign in with email</CardDescription>
-        </CardHeader>
+        </AccountHeader>
 
         <CardContent className="space-y-4">
           <form action={action} className="flex flex-col gap-4">

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <style>
+    .head { transform-origin: 200px 221px; transform: translateY(-25px) rotate(5deg); }
+    .crest { transform-origin: 196px 138px; }
+    .pupil { transform: translate(20px,-12px); }
+    .page { opacity: 0; }
+    #turn:target .head, #turn:target .pupil { transform: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .head { animation: peek 3.6s ease-in-out; }
+      .crest { animation: sway 3.6s ease-in-out; }
+      .eye { animation: blink 3.6s ease-in-out; }
+      .pupil { animation: glance 3.6s ease-in-out; }
+      #turn:target .head { animation: none; }
+      #turn:target .eye { animation: blink 2.5s infinite; }
+      #turn:target .pupil { animation: follow 2.5s ease-in-out infinite; }
+      #turn:target .page { animation: flip 2.5s linear infinite; }
+    }
+    @keyframes peek {
+      0%, 12%, 74%, 81% { transform: translateY(8px); }
+      34%, 60%, 100% { transform: translateY(-25px) rotate(5deg); }
+    }
+    @keyframes sway { 35%, 94% { transform: rotate(8deg); } }
+    @keyframes blink { 0%, 75%, 83%, 100% { transform: scaleY(1); } 79% { transform: scaleY(.08); } }
+    @keyframes glance {
+      0%, 12%, 74%, 81% { transform: translate(9px,0); }
+      34%, 60%, 100% { transform: translate(20px,-12px); }
+    }
+    @keyframes follow {
+      0%, 55%, 100% { transform: translate(18px,0); }
+      19% { transform: translate(9px,-7px); }
+      36% { transform: translate(0,0); }
+    }
+    @keyframes flip {
+      0%, 38%, 100% { opacity: 0; }
+      2%, 36% { opacity: 1; }
+      0%, 2% { d: path('M200 278Q274 241 347 239L329 329Q266 323 200 352Z'); }
+      11% { d: path('M200 278Q260 190 315 183L301 277Q253 270 200 352Z'); }
+      19% { d: path('M200 278Q209 154 203 143L201 233Q206 240 200 352Z'); }
+      27% { d: path('M200 278Q140 190 85 183L99 277Q147 270 200 352Z'); }
+      36%, 100% { d: path('M200 278Q126 241 53 239L71 329Q134 323 200 352Z'); }
+    }
+  </style>
+  <g stroke="#390e26" stroke-linejoin="round" stroke-linecap="round" id="turn">
+    <g class="head">
+      <g class="crest">
+        <path d="M160 137Q135 104 137 73Q140 55 171 64L194 123Z" fill="#fff6dd" stroke-width="6" />
+        <path d="M177 130Q175 70 204 43Q215 33 249 53Q257 58 247 66Q218 91 211 134Z" fill="#fff6dd" stroke-width="6" />
+        <path d="M202 133Q223 85 254 77Q271 73 286 101Q290 109 278 110Q242 114 222 143Z" fill="#fff6dd" stroke-width="6" />
+      </g>
+      <path d="M110 277V191Q110 122 189 123L218 124Q290 126 290 191V278Z" fill="#b40c53" stroke-width="8" />
+      <g transform="translate(163 207)">
+        <g class="eye">
+          <ellipse cx="0" cy="0" rx="30" ry="37" fill="#fff6dd" stroke-width="6" />
+          <g class="pupil">
+            <ellipse cx="-6" cy="10" rx="15" ry="22" fill="#390e26" stroke-width="0" />
+            <ellipse cx="-11" cy="0" rx="4.7" ry="5" fill="#fff6dd" stroke-width="0" />
+          </g>
+        </g>
+        <g transform="translate(0 0)">
+          <path d="M-13 -48Q-3 -57 10 -52" fill="#390e26" stroke-width="3" />
+        </g>
+      </g>
+      <g transform="translate(237 207)">
+        <g class="eye">
+          <ellipse cx="0" cy="0" rx="30" ry="37" fill="#fff6dd" stroke-width="6" />
+          <g class="pupil">
+            <ellipse cx="-12" cy="10" rx="15" ry="22" fill="#390e26" stroke-width="0" />
+            <ellipse cx="-17" cy="0" rx="4.7" ry="5" fill="#fff6dd" stroke-width="0" />
+          </g>
+        </g>
+        <g transform="translate(0 0)">
+          <path d="M-10 -52Q5 -59 15 -47" fill="#390e26" stroke-width="3" />
+        </g>
+      </g>
+      <ellipse cx="131" cy="236" rx="12" ry="5.8" fill="#ff82a7" stroke-width="0" />
+      <ellipse cx="269" cy="236" rx="12" ry="5.8" fill="#ff82a7" stroke-width="0" />
+      <path d="M190 248Q200 259 211 246" fill="none" stroke-width="4" />
+    </g>
+    <g>
+      <path d="M137 322L132 369L198 345L261 369L256 322Z" fill="#b40c53" stroke-width="7" />
+      <path d="M32 263L60 239Q141 224 200 270Q259 224 340 239L368 263L200 302Z" fill="#fff6dd" stroke-width="7" />
+      <path class="page" fill="#fff6dd" stroke-width="4" d="M200 278Q274 241 347 239L329 329Q266 323 200 352Z" />
+      <path d="M32 261Q122 251 200 286Q278 251 368 261L343 348Q269 334 209 363H191Q131 334 57 348Z" fill="#b40c53" stroke-width="8" />
+      <path d="M32 261Q120 251 190 283V356Q123 330 59 346Z" fill="#9c0b49" stroke-width="3" />
+      <path d="M190 284V359M210 284V359" fill="none" stroke-width="4" />
+      <g transform="translate(241 270) skewY(-9) scale(.148)">
+        <g stroke="none">
+          <g fill="#fff8e4">
+            <path d="M150 279C141 249 121 192 121 170C121 143 154 127 192 131Q197 132 195 138C185 187 181 233 181 273Q181 277 177 277Q165 278 154 281Q151 282 150 279Z" />
+            <path d="M200 274C202 209 210 144 231 92C246 56 303 83 333 115Q336 118 332 120C289 143 249 223 226 280Q225 284 221 283L203 278Q200 278 200 274Z" />
+            <path d="M243 289C267 233 310 164 345 157C369 152 401 183 417 206Q419 209 415 210C363 220 311 256 273 299Q269 304 245 294Q241 293 243 289Z" />
+            <path d="M102 406C81 349 116 296 170 291C214 287 230 316 269 316H295C319 316 309 343 290 351C266 361 224 349 223 365C222 372 228 375 240 377C281 381 308 365 322 337C336 308 344 284 372 275C393 268 414 279 402 294C376 328 375 356 350 388C319 427 266 442 209 436C175 433 142 424 114 418Q106 416 102 406Z" />
+          </g>
+        </g>
+      </g>
+      <g transform="translate(93 242) scale(-1 1)">
+        <path d="M-26 0C-26 -30 13 -32 24 -9C34 12 17 17 10 8Q3 20 -6 9Q-24 20 -26 0Z" fill="#fff6dd" stroke-width="6" />
+        <path d="M10 8l-1 -5M-6 9l-1 -5" fill="none" stroke-width="3" />
+      </g>
+      <g transform="translate(307 242) scale(1 1)">
+        <path d="M-26 0C-26 -30 13 -32 24 -9C34 12 17 17 10 8Q3 20 -6 9Q-24 20 -26 0Z" fill="#fff6dd" stroke-width="6" />
+        <path d="M10 8l-1 -5M-6 9l-1 -5" fill="none" stroke-width="3" />
+      </g>
+    </g>
+  </g>
+</svg>

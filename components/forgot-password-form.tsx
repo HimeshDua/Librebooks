@@ -1,11 +1,12 @@
 'use client';
 
+import {AccountHeader} from '@/components/auth/account-header';
 import {useMutation} from '@tanstack/react-query';
 import {emailSchema} from '@/lib/auth/schema';
 import {cn} from '@/lib/utils';
 import {getBrowserClient} from '@/lib/supabase/client';
 import {Button} from '@/components/ui/button';
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
+import {Card, CardContent, CardDescription, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import Link from 'next/link';
@@ -37,12 +38,12 @@ export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWi
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       {mutation.isSuccess ? (
         <Card>
-          <CardHeader>
+          <AccountHeader>
             <CardTitle className="text-2xl">
               <h1 ref={successHeading} tabIndex={-1}>Check your email</h1>
             </CardTitle>
             <CardDescription>Password reset instructions sent</CardDescription>
-          </CardHeader>
+          </AccountHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
               If you registered using your email and password, you will receive a password reset
@@ -52,12 +53,12 @@ export function ForgotPasswordForm({className, ...props}: React.ComponentPropsWi
         </Card>
       ) : (
         <Card>
-          <CardHeader>
+          <AccountHeader>
             <CardTitle className="text-2xl"><h1>Reset your password</h1></CardTitle>
             <CardDescription>
               Type in your email and we&apos;ll send you a link to reset your password
             </CardDescription>
-          </CardHeader>
+          </AccountHeader>
           <CardContent>
             <form onSubmit={handleSubmit}>
               <div className="flex flex-col gap-6">

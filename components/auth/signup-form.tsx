@@ -1,7 +1,8 @@
 'use client';
 
+import {AccountHeader} from '@/components/auth/account-header';
 import {useFormStatus} from 'react-dom';
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
+import {Card, CardContent, CardDescription, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Button} from '@/components/ui/button';
@@ -29,12 +30,12 @@ function SignUpForm() {
   return (
     <div className="flex min-h-[90svh] items-center justify-center p-6">
       <Card className="w-full max-w-md">
-        <CardHeader>
+        <AccountHeader>
           <CardTitle className="text-2xl">
             <h1>Create account</h1>
           </CardTitle>
           <CardDescription>Sign up with email</CardDescription>
-        </CardHeader>
+        </AccountHeader>
 
         <CardContent className="space-y-4">
           <form action={action} className="flex flex-col gap-4">
@@ -72,7 +73,7 @@ function SignUpForm() {
             <div className="relative flex justify-center text-xs uppercase">
               <Link href="/auth/login">
                 <span className="bg-card px-2 text-muted-foreground hover:underline underline-offset-2">
-                  Or login to an existing account
+                  Or log in
                 </span>
               </Link>
             </div>

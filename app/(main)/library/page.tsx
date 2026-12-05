@@ -1,3 +1,4 @@
+import {Pip} from '@/components/pip';
 import {Separator} from '@/components/ui/separator';
 import {ViewModeToggle} from '@/components/library/viewMode';
 import {BookDisplay} from '@/components/library/book-display';
@@ -51,6 +52,7 @@ export default async function Library({searchParams}: LibraryProps) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="max-w-xl text-center">
+          <Pip />
           <h2 className="text-lg font-semibold mb-2">Failed to load books</h2>
           <p className="text-sm text-destructive">Try refreshing the page.</p>
         </div>
@@ -68,7 +70,7 @@ export default async function Library({searchParams}: LibraryProps) {
     <div className="min-h-screen w-full py-6 sm:py-4 px-4 mx-auto">
       <div className="max-w-7xl mx-auto p-0">
         <Suspense>
-          <LibHeader />
+          <LibHeader showPip={books.length > 0} />
         </Suspense>
         <section className="mb-8">
           <SearchForm key={query} initialQuery={query} />

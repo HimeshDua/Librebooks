@@ -403,33 +403,32 @@
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .scene {
-    transition: translate 220ms ease-out;
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stage[data-open='false']:has(.toggle:hover) .hingedCover {
+    rotate: y -8deg;
   }
-  .stage:has(.toggle:hover) .scene {
-    translate: 0 -5px;
+  .stage[data-open='true']:has(.toggle:hover) .leaf {
+    rotate: y 6deg;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .shadow,
   .book,
-  .hingedCover,
   .ribbon {
     transition: transform var(--turn-time) var(--turn-ease);
   }
 
+  /* Keep the small hover movement independent of the full page turn. */
+  .hingedCover,
   .leaf {
-    transition: transform var(--turn-time) cubic-bezier(0.64, 0.01, 0.68, 1);
+    --hinge-ease: cubic-bezier(0.24, 0.02, 0.22, 1);
+    transition:
+      transform var(--turn-time) var(--hinge-ease),
+      rotate 420ms cubic-bezier(.22,.7,.2,1);
   }
-  .hingedCover {
-    transition-timing-function: cubic-bezier(0.24, 0.02, 0.22, 1);
-  }
-  .stage[data-open='false'] .leaf {
-    transition-timing-function: cubic-bezier(0.24, 0.02, 0.22, 1);
-  }
+  .stage[data-open='true'] .leaf,
   .stage[data-open='false'] .hingedCover {
-    transition-timing-function: cubic-bezier(0.64, 0.01, 0.68, 1);
+    --hinge-ease: cubic-bezier(0.64, 0.01, 0.68, 1);
   }
   .firstLine {
     transition: background-size 160ms ease-out;

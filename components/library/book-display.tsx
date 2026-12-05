@@ -7,8 +7,7 @@ import {Button} from '@/components/ui/button';
 import {LocalBook} from '@/types';
 import {useViewMode} from '@/store';
 import {cn} from '@/lib/utils';
-import {Search} from '@hugeicons/core-free-icons';
-import {HugeiconsIcon} from '@hugeicons/react';
+import {Pip} from '@/components/pip';
 
 interface BookDisplayProps {
   books: LocalBook[];
@@ -29,11 +28,7 @@ export function BookDisplay({books, query}: BookDisplayProps) {
     return (
       <div className="py-20 text-center">
         <div className="max-w-md mx-auto">
-          <HugeiconsIcon
-            icon={Search}
-            className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4"
-            aria-hidden="true"
-          />
+          <Pip />
           <h3 className="text-lg font-semibold mb-2">No books found</h3>
           <p className="text-sm text-muted-foreground">
             {query

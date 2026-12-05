@@ -1,5 +1,6 @@
 'use client';
 
+import {Pip} from '@/components/pip';
 import {Dialog} from '@base-ui/react/dialog';
 import {Search, X} from '@hugeicons/core-free-icons';
 import {HugeiconsIcon} from '@hugeicons/react';
@@ -77,6 +78,7 @@ function SearchResults({close}: {close: () => void}) {
       </div>
       <span id="quick-search-help" className="sr-only">Use the arrow keys to browse books. Enter searches the full library or opens the focused link.</span>
       <div className={s.results}>
+        {!pending && !books.length && <Pip size={72} />}
         <p role="status">{status}</p>
         <ul inert={pending} aria-busy={pending}>
           {books.map(book => (

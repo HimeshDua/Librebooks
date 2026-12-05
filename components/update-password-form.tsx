@@ -1,11 +1,12 @@
 'use client';
 
+import {AccountHeader} from '@/components/auth/account-header';
 import {useMutation} from '@tanstack/react-query';
 import {passwordSchema} from '@/lib/auth/schema';
 import {cn} from '@/lib/utils';
 import {getBrowserClient} from '@/lib/supabase/client';
 import {Button} from '@/components/ui/button';
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
+import {Card, CardContent, CardDescription, CardTitle} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {useRouter} from 'next/navigation';
@@ -32,10 +33,10 @@ export function UpdatePasswordForm({className, ...props}: React.ComponentPropsWi
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       <Card>
-        <CardHeader>
+        <AccountHeader>
           <CardTitle className="text-2xl"><h1>Reset your password</h1></CardTitle>
           <CardDescription>Please enter your new password below.</CardDescription>
-        </CardHeader>
+        </AccountHeader>
         <CardContent>
           <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-6">

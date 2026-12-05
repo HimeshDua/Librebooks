@@ -7,8 +7,7 @@ import {Card, CardContent} from '../ui/card';
 import {useFavoriteBooks} from '@/lib/library/books/favorites/queries';
 import {useFavoritesUserId} from '@/components/auth/favorites-auth-provider';
 import FavoritesBlockSkeleton from '../skeletons/favorites-block';
-import {HugeiconsIcon} from '@hugeicons/react';
-import {Heart, LibraryBig} from '@hugeicons/core-free-icons';
+import {Pip} from '@/components/pip';
 
 export default function FavoritesBlock({userId: serverUserId}: {userId: string | null}) {
   const userId = useFavoritesUserId(serverUserId);
@@ -18,6 +17,7 @@ export default function FavoritesBlock({userId: serverUserId}: {userId: string |
   if (favorites.isError && !favorites.data) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] w-full text-center px-6">
+        <Pip />
         <h1 className="sr-only">Your Favorites</h1>
         <p role="alert" className="text-muted-foreground mb-4">Could not load your favorites.</p>
         <Button onClick={() => favorites.refetch()}>Try again</Button>
@@ -29,7 +29,7 @@ export default function FavoritesBlock({userId: serverUserId}: {userId: string |
   if (!books?.length) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] w-full text-center px-6">
-        <HugeiconsIcon icon={Heart} className="size-12 text-red-500 mb-3" aria-hidden="true" />
+        <Pip size={144} />
 
         <h1 className="text-2xl font-bold">No Favorite Books Yet</h1>
         <p className="text-muted-foreground mt-2 mb-4">Start exploring and add some favorites.</p>
@@ -46,9 +46,10 @@ export default function FavoritesBlock({userId: serverUserId}: {userId: string |
     <div className="min-h-screen w-full py-10 px-4 mx-auto">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between mb-8">
-          <h1 className="text-3xl font-bold flex gap-2">
-            <HugeiconsIcon icon={LibraryBig} aria-hidden="true" /> Your Favorites
-          </h1>
+          <div className="flex items-center gap-3">
+            <Pip size={60} />
+            <h1 className="text-3xl font-bold">Your Favorites</h1>
+          </div>
         </div>
         <ul role="list" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
           {books.map((book, idx) => (

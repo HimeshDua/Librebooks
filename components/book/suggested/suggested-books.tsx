@@ -1,5 +1,6 @@
 'use client';
 
+import {Pip} from '@/components/pip';
 import ToggleFavoriteBook from '@/components/favoritism/toggle-favorite-book';
 import {useFavoritesUserId} from '@/components/auth/favorites-auth-provider';
 import {BookCover} from '@/components/book/book-cover';
@@ -39,7 +40,10 @@ export default function SuggestedBookSection({currentBookId, languages, userId: 
 
   return (
     <section className="flex flex-col gap-y-6">
-      <h2 className="text-3xl font-medium md:text-3xl tracking-tighter">You might also like</h2>
+      <div className="flex items-center gap-3">
+        <Pip size={52} />
+        <h2 className="text-3xl font-medium tracking-tighter">You might also like</h2>
+      </div>
 
       <ul role="list" className={`grid ${gridCols} gap-4 md:gap-5 lg:gap-6`}>
         {books.map((book, index) => (
