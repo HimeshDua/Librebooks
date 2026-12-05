@@ -51,13 +51,6 @@ export default function CatalogHome() {
             Open a{' '}
             <span className={s.phrase}>
               <svg className={s.miniBook} viewBox="0 0 48 40" aria-hidden="true">
-                <defs>
-                  <filter id="miniBook-entry" x="-90%" y="-25%" width="280%" height="150%">
-                    <feGaussianBlur stdDeviation="4 0.35">
-                      <animate attributeName="stdDeviation" values="4 0.35;1.2 0.12;0 0" keyTimes="0;0.42;1" begin="510ms" dur="460ms" fill="freeze" />
-                    </feGaussianBlur>
-                  </filter>
-                </defs>
                 <path fill="currentColor" stroke="none" d="M2 6Q14 4 24 9Q34 4 46 6V34Q34 31 24 37Q14 31 2 34Z" />
                 <path fill="var(--paper)" d="M4 3Q15 2 24 8V34Q15 28 4 31ZM44 3Q33 2 24 8V34Q33 28 44 31Z" />
                 <path opacity=".48" d="M9 11q5 0 10 2m-10 4q5 0 10 2m10-6q5-2 10-2m-10 8q5-2 10-2" />
@@ -71,13 +64,6 @@ export default function CatalogHome() {
             Keep your{' '}
             <span className={`${s.phrase} ${s.bookmarkPhrase}`}>
               <svg className={s.marker} viewBox="0 0 30 40" aria-hidden="true">
-                <defs>
-                  <filter id="marker-entry" x="-90%" y="-25%" width="280%" height="150%">
-                    <feGaussianBlur stdDeviation="4 0.35">
-                      <animate attributeName="stdDeviation" values="4 0.35;1.2 0.12;0 0" keyTimes="0;0.42;1" begin="660ms" dur="460ms" fill="freeze" />
-                    </feGaussianBlur>
-                  </filter>
-                </defs>
                   <g className={s.ribbonMotion}>
                   <path fill="currentColor" d="M20 2h3q5 0 5 7h-8Z" />
                     <path fill="var(--ribbon)" d="M3 7q0-5 5-5h15q-3 1-3 5v30l-8.5-7L3 37Z" />
