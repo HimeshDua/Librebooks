@@ -1,54 +1,56 @@
-'use server';
 import Link from 'next/link';
 import {BrandLogo} from '@/components/brand-logo';
+import s from './footer.module.css';
 
-async function Footer() {
+export default function Footer() {
   return (
-    <footer id="footer" className="border-t border-border/40 pt-10 mt-10 text-center">
-      <div className="max-w-5xl mx-auto px-6 space-y-6 sm:space-y-4">
-        <p>
-          Sourced from{' '}
-          <a
-            href="https://www.gutenberg.org/"
-            target="_blank"
-            className="text-primary hover:underline"
-          >
-            Project Gutenberg
-          </a>{' '}
-          · <Link href="/" className="inline-flex items-center gap-2 align-middle"><BrandLogo /> Readhanded</Link>
-        </p>
-        {/* Project credit */}
-        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-          Built with <span className="text-rose-500">❤️</span> by{' '}
-          <Link
-            href="https://himeshdua.vercel.app"
-            target="_blank"
-            className="font-medium text-foreground hover:text-primary transition-colors"
-          >
-            Himesh Dua
+    <footer id="footer" className={s.footer}>
+      <div className={s.inner}>
+        <div className={s.row}>
+          <Link href="/" className={s.brand}>
+            <BrandLogo />
+            Readhanded
           </Link>
-          . Idea by <span className="font-medium text-foreground">M. Afan</span> — making reading
-          truly free for everyone.
-        </p>
-
-        <p className="text-xs sm:text-sm text-muted-foreground">
-          Powered by{' '}
-          <a
-            href="https://gutendex.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-primary hover:underline underline-offset-4"
-          >
-            Gutendex API
-          </a>{' '}
-          — delivering <span className="font-semibold text-foreground">12000+</span> public-domain
-          books.
-        </p>
-
-        <div className="h-px bg-linear-to-r from-transparent via-border/60 to-transparent mt-6" />
+          <nav aria-label="Footer">
+            <Link href="/library">Browse</Link>
+            <Link href="/book/favorites">Favorites</Link>
+            <Link href="/about">About</Link>
+          </nav>
+          <a className={s.ribbon} href="#main-content" aria-label="Back to top" title="Back to top">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20V4m-7 7 7-7 7 7" />
+            </svg>
+          </a>
+        </div>
+        <div className={s.credits}>
+          <p>
+            Built by{' '}
+            <a href="https://himeshdua.vercel.app" target="_blank" rel="noreferrer">
+              Himesh Dua
+            </a>
+            . Idea by M. Afan.
+          </p>
+          <p>
+            Books from{' '}
+            <a href="https://www.gutenberg.org/" target="_blank" rel="noreferrer">
+              Project Gutenberg
+            </a>{' '}
+            via{' '}
+            <a href="https://gutendex.com/" target="_blank" rel="noreferrer">
+              Gutendex
+            </a>
+            .
+          </p>
+        </div>
       </div>
     </footer>
   );
 }
-
-export default Footer;

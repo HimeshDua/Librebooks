@@ -1,0 +1,22 @@
+.subjectLabel {
+  min-width: 0;
+}
+
+.subjectLabel > span {
+  display: inline-block;
+}
+
+/* Keyboard users must be able to read a link even at the viewport edge. */
+ul:has(:focus-visible) .subjectLabel [data-blur-word] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+@media print {
+  .subjectLabel [data-blur-word] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

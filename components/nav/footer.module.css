@@ -1,0 +1,125 @@
+.footer {
+  border-top: 1px solid var(--border);
+  background: linear-gradient(
+    color-mix(in srgb, var(--primary) 4%, var(--background)),
+    var(--background)
+  );
+}
+.inner {
+  max-width: 80rem;
+  margin: auto;
+  padding: 0 1.5rem;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 4.5rem 1.6rem 0;
+  position: relative;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 1.15;
+}
+.brand svg {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--primary);
+}
+.row nav {
+  display: flex;
+  gap: 1.6rem;
+  margin-left: auto;
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.row nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+}
+.credits {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 2rem;
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 0 1.8rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.credits a {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.footer a:not(.ribbon):hover {
+  color: var(--primary);
+}
+.footer a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.ribbon {
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: 44px;
+  height: 64px;
+  display: grid;
+  justify-items: center;
+  padding-top: 15px;
+  color: var(--primary-foreground);
+  isolation: isolate;
+}
+.ribbon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 78%, black)
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.ribbon svg {
+  width: 23px;
+  height: 23px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ribbon svg,
+  .ribbon::before {
+    transition: transform 240ms ease;
+  }
+  .ribbon:hover svg {
+    transform: translateY(-3px);
+  }
+  .ribbon:hover::before {
+    transform-origin: top;
+    transform: scaleY(1.1);
+  }
+}
+@media (max-width: 640px) {
+  .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.65rem 0 0.75rem;
+  }
+  .row nav {
+    margin: 0;
+    gap: 1.4rem;
+  }
+  .credits {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}

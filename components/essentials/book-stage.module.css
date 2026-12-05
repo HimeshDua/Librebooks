@@ -21,8 +21,8 @@
   --paper: var(--card);
   --paper-ink: var(--card-foreground);
   --foil: var(--primary-foreground);
-  --turn-time: 1650ms;
-  --turn-ease: cubic-bezier(0.48, 0.12, 0.23, 1);
+  --turn-time: 1320ms;
+  --turn-ease: cubic-bezier(0.33, 0.04, 0.24, 1);
 
   position: relative;
   display: grid;
@@ -388,46 +388,29 @@
 }
 
 .toggle {
-  z-index: 1;
-
-  align-self: start;
-  min-block-size: 36px;
-  padding-inline: 0.9rem;
-  border: 0;
-  border-radius: var(--control-radius);
-  box-shadow:
-    0 0 0 1px var(--control-line),
-    var(--control-shadow);
-  background: var(--background);
-  color: var(--foreground);
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.toggle::before {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline: 22%;
-  block-size: var(--scene-height);
-  content: '';
+  z-index: 1;
+  inset: 0 22% auto;
+  height: var(--scene-height);
+  cursor: pointer;
+  background: transparent;
+  border-radius: var(--control-radius);
 }
-
-.stage[data-open='true'] .toggle::before {
+.stage[data-open='true'] .toggle {
   inset-inline: 3%;
 }
-
-.toggle:hover {
-  background: var(--accent);
-}
-
 .toggle:focus-visible {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
-
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scene {
+    transition: translate 220ms ease-out;
+  }
+  .stage:has(.toggle:hover) .scene {
+    translate: 0 -5px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .shadow,
   .book,
@@ -452,17 +435,16 @@
     transition: background-size 160ms ease-out;
   }
   .stage[data-open='true'] .firstLine {
-    transition: background-size 460ms 1450ms ease-out;
-  }
-  .toggle {
-    transition: background-color 160ms ease-out;
+    transition: background-size 360ms 1090ms ease-out;
   }
 }
-
-.toggle {
-  min-inline-size: 6.5rem;
+.shortExcerpt {
+  display: none;
 }
 @container (max-width: 440px) {
+  .shortExcerpt {
+    display: inline;
+  }
   .continuation,
   .folio,
   .titlePageSubtitle,
@@ -485,8 +467,8 @@
   }
   .excerpt {
     text-align: center;
-    font-size: 4.1cqw;
-    margin-block-start: 6cqw;
+    font-size: 3.75cqw;
+    margin-block-start: 4cqw;
   }
   .excerpt::first-letter {
     float: none;
@@ -544,25 +526,4 @@
 }
 .stage[data-open='true'] .firstLine {
   background-size: 100% 100%;
-}
-
-.controls {
-  grid-area: 2 / 1;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1rem;
-  z-index: 1;
-  font-size: 0.85rem;
-  font-weight: 550;
-}
-.controls a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 44px;
-}
-.controls a:hover {
-  color: var(--link);
 }
