@@ -86,3 +86,12 @@ export function mergeBookHighlight(saved: Highlight[], cfi: string, section: Sec
   next.splice(first < 0 ? next.length : first, 0, highlight);
   return {highlight, replaced, next};
 }
+
+export type SelectionEdit = {highlight: Highlight; replaced: Set<Highlight>};
+
+export function beforeSelectionEdit(saved: Highlight[], edit?: SelectionEdit) {
+  if (!edit || !saved.some(item => item.cfiRange === edit.highlight.cfiRange)) return saved;
+  // Every replaced passage lies inside this provisional highlight. If another
+  // tab extended or removed it, its range is gone and we keep the newer state.
+  return [...saved.filter(item => item.cfiRange !== edit.highlight.cfiRange), ...edit.replaced];
+}

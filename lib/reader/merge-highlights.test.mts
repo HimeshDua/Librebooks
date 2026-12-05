@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {mergeHighlights} from './merge-highlights.ts';
+import {beforeSelectionEdit, mergeHighlights} from './merge-highlights.ts';
 
 type Span = {start: number; end: number};
 const span = (start: number, end: number) => ({start, end});
@@ -37,4 +37,15 @@ test('adjacent and unrelated highlights stay separate', () => {
   assert.deepEqual(merge(selection, [span(0, 5), span(9, 12), span(20, 25)]), {
     ...selection, replaced: new Set(),
   });
+});
+
+test('resizing restores covered passages and preserves independent edits from another tab', () => {
+  const passage = (cfiRange: string) => ({cfiRange, text: cfiRange, sectionIndex: 0, offset: 0});
+  const original = passage('original');
+  const draft = passage('draft');
+  const other = passage('other');
+  const edit = {highlight: draft, replaced: new Set([original])};
+  assert.deepEqual(beforeSelectionEdit([draft, other], edit), [other, original]);
+  assert.deepEqual(beforeSelectionEdit([other], edit), [other]);
+  assert.deepEqual(beforeSelectionEdit([], edit), []);
 });

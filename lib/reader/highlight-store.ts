@@ -25,13 +25,20 @@ export async function loadHighlights(id: string) {
   return decode(await get(key(id)));
 }
 
-export async function saveHighlightChanges(id: string, removed: Highlight[], added: Highlight[]) {
-  return update(key(id), value => {
-    const items = new Map(decode(value).map(item => [item.cfiRange, item]));
-    for (const item of removed) items.delete(item.cfiRange);
-    for (const item of added) items.set(item.cfiRange, item);
-    return [...items.values()];
+// Read and merge inside one IndexedDB transaction so concurrent tabs never
+// compute their writes from the same stale snapshot.
+export async function updateHighlights(id: string, edit: (items: Highlight[]) => Highlight[]) {
+  let result: Highlight[] = [];
+  await update(key(id), value => {
+    result = edit(decode(value));
+    return result;
   });
+  return result;
+}
+
+export function sameRanges(a: Highlight[], b: Highlight[]) {
+  const ranges = new Set(a.map(item => item.cfiRange));
+  return a.length === b.length && b.every(item => ranges.has(item.cfiRange));
 }
 
 export function sortHighlights(items: Highlight[]) {

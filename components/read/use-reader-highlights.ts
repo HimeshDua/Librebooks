@@ -3,8 +3,8 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {IEpubViewProps} from 'react-reader';
 import {toast} from 'sonner';
-import {loadHighlights, saveHighlightChanges, sortHighlights} from '@/lib/reader/highlight-store';
-import {mergeBookHighlight, type Highlight} from '@/lib/reader/merge-highlights';
+import {loadHighlights, sameRanges, updateHighlights, sortHighlights} from '@/lib/reader/highlight-store';
+import {beforeSelectionEdit, mergeBookHighlight, type Highlight, type SelectionEdit} from '@/lib/reader/merge-highlights';
 
 type Rendition = Parameters<NonNullable<IEpubViewProps['getRendition']>>[0];
 
@@ -13,6 +13,8 @@ export function useReaderHighlights(id: string, rendition: Rendition | undefined
   const [ready, setReady] = useState(false);
   const [savedLocally, setSavedLocally] = useState(true);
   const current = useRef<Highlight[]>([]);
+  const channel = useRef<BroadcastChannel | null>(null);
+  const localOnly = useRef(false);
   const undoToast = useRef<string | number | null>(null);
   const applied = useRef<{rendition: Rendition; ranges: Set<string>; pending: Set<string>} | undefined>(undefined);
 
@@ -23,38 +25,79 @@ export function useReaderHighlights(id: string, rendition: Rendition | undefined
 
   useEffect(() => {
     let active = true;
-    void loadHighlights(id).then(items => {
-      if (active) show(items);
-    }).catch(() => {
-      if (active) setSavedLocally(false);
-    }).finally(() => {
-      if (active) setReady(true);
-    });
+    const bus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('readhanded:highlights:' + id) : null;
+    channel.current = bus;
+    const refresh = async () => {
+      try {
+        const items = await loadHighlights(id);
+        if (active && !localOnly.current) show(items);
+      } catch {
+        if (active) {
+          localOnly.current = true;
+          setSavedLocally(false);
+        }
+      } finally {
+        if (active) setReady(true);
+      }
+    };
+    if (bus) bus.onmessage = refresh;
+    window.addEventListener('focus', refresh);
+    void refresh();
     return () => {
       active = false;
+      bus?.close();
+      channel.current = null;
+      window.removeEventListener('focus', refresh);
       if (undoToast.current !== null) toast.dismiss(undoToast.current);
     };
   }, [id, show]);
 
-  const change = useCallback((removed: Highlight[], added: Highlight[]) => {
+  const change = useCallback(async (edit: (items: Highlight[]) => Highlight[]) => {
     if (undoToast.current !== null) {
       toast.dismiss(undoToast.current);
       undoToast.current = null;
     }
-    const removedRanges = new Set(removed.map(item => item.cfiRange));
-    show([...current.current.filter(item => !removedRanges.has(item.cfiRange)), ...added]);
-    void saveHighlightChanges(id, removed, added).catch(() => {
-      setSavedLocally(false);
-      toast.error('Couldn’t save highlights on this device');
-    });
+    if (!localOnly.current) {
+      let editFailed = false;
+      try {
+        const items = await updateHighlights(id, saved => {
+          try {
+            return edit(saved);
+          } catch (error) {
+            editFailed = true;
+            throw error;
+          }
+        });
+        show(items);
+        channel.current?.postMessage('changed');
+        return;
+      } catch (error) {
+        if (editFailed) throw error;
+        localOnly.current = true;
+        setSavedLocally(false);
+        toast.error('Couldn’t save highlights on this device');
+      }
+    }
+    show(edit(current.current));
   }, [id, show]);
 
-  const remove = (items: Highlight[]) => {
-    if (!items.length) return;
-    change(items, []);
+  const remove = async (items: Highlight[]) => {
+    const removed = new Set(items.map(item => item.cfiRange));
+    let before: Highlight[] = [];
+    let after: Highlight[] = [];
+    await change(saved => {
+      before = saved;
+      after = saved.filter(item => !removed.has(item.cfiRange));
+      return after;
+    });
+    if (before.length === after.length) return;
     undoToast.current = toast(items.length === 1 ? 'Highlight removed' : 'Highlights cleared', {
       duration: 6000,
-      action: {label: 'Undo', onClick: () => change([], items)},
+      action: {label: 'Undo', onClick: () => void change(saved => {
+        if (sameRanges(saved, after)) return before;
+        toast.info('Highlights changed since removal. Undo is unavailable.');
+        return saved;
+      })},
     });
   };
 
@@ -92,15 +135,37 @@ export function useReaderHighlights(id: string, rendition: Rendition | undefined
   useEffect(() => {
     if (!rendition || !ready) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let draft: {edit?: SelectionEdit; range: Range} | undefined;
+    let doc: Document | undefined;
+    const endSelection = () => {
+      if (!doc?.getSelection()?.isCollapsed) return;
+      draft = undefined;
+      clearTimeout(timer);
+    };
     const selected: NonNullable<IEpubViewProps['handleTextSelected']> = (cfi, contents) => {
-      const apply = () => {
+      if (mobile && doc !== contents.window.document) {
+        doc?.removeEventListener('selectionchange', endSelection);
+        doc = contents.window.document;
+        doc.addEventListener('selectionchange', endSelection);
+        draft = undefined;
+      }
+      const apply = async () => {
         try {
           const selection = contents.window.getSelection();
           if (!selection?.rangeCount || selection.isCollapsed) return;
           const range = mobile ? contents.cfiFromRange(selection.getRangeAt(0)) : cfi;
-          const merged = mergeBookHighlight(current.current, range, contents);
-          if (!mobile) contents.window.getSelection()?.removeAllRanges();
-          if (merged) change([...merged.replaced], [merged.highlight]);
+          const live = selection.getRangeAt(0).cloneRange();
+          if (!mobile) selection.removeAllRanges();
+          await change(saved => {
+            // Recompute a handle adjustment from the original passages. This
+            // also restores a previously covered passage when the handle retreats.
+            const resizing = draft && live.compareBoundaryPoints(live.END_TO_START, draft.range) < 0 &&
+              live.compareBoundaryPoints(live.START_TO_END, draft.range) > 0;
+            const before = beforeSelectionEdit(saved, resizing ? draft?.edit : undefined);
+            const edit = mergeBookHighlight(before, range, contents);
+            if (mobile && !selection.isCollapsed) draft = {edit: edit ?? undefined, range: live};
+            return edit?.next ?? before;
+          });
         } catch {
           toast.error('Couldn’t highlight this passage');
         }
@@ -115,6 +180,7 @@ export function useReaderHighlights(id: string, rendition: Rendition | undefined
     rendition.on('selected', selected);
     return () => {
       clearTimeout(timer);
+      doc?.removeEventListener('selectionchange', endSelection);
       rendition.off('selected', selected);
     };
   }, [rendition, mobile, ready, change]);
